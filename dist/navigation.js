@@ -1,7 +1,7 @@
 'use strict';
 let walkingData, walkingRequest, walkMap, liveDot, accuracyCircle, destinationDot, routeLine;
 let sessionNumber=0, watchId=null, staleTimer=null, follow=true, fix=null;
-let walkingPlaces=[], routeTree=null;
+let walkingPlaces=[], routeTree=null, startDot=null;
 
 function walkingStatus(instruction, detail='') {
   $('walk-step').textContent=instruction;
@@ -28,7 +28,7 @@ function closeWalking(){
   sessionNumber++;
   endWatch();
   if(walkMap)walkMap.remove();
-  walkMap=null;destinationDot=null;routeTree=null;
+  walkMap=null;destinationDot=null;routeTree=null;startDot=null;
 }
 function isInside(point,ring){
   const [y,x]=point;let inside=false;
@@ -122,6 +122,40 @@ function updateWalk(){
   routeLine=L.polyline(path,{color:'#176fc2',opacity:.95,weight:6,interactive:false}).addTo(walkMap);
   walkingStatus(guidance(path),Math.round(length)+' m along the path · '+arrival.label);
 }
+function previewWalk(){
+  const origin=walkingData.arrivals[$('walk-from').value];
+  removeWalkRoute();
+  startDot?.remove();startDot=null;
+  if(!origin)return;
+  const point=walkingData.nodes[origin.node];
+  startDot=L.circleMarker(point,{radius:6,color:'white',weight:2,fillColor:'#205db1',fillOpacity:1})
+    .bindTooltip('Start · '+esc(origin.label)).addTo(walkMap);
+  if(!routeTree){
+    const hasTarget=Boolean($('walk-to').value);
+    walkingStatus(hasTarget?'Walking approach unavailable':'Choose a destination',
+      hasTarget?'View the building on the campus plan.':'Select a destination to preview the route.');
+    return;
+  }
+  if(!routeTree.cost.has(origin.node)){
+    walkingStatus('No connected walking route','Choose another starting place.');return;
+  }
+  const path=[];
+  let node=origin.node;
+  while(node!==undefined){path.push(walkingData.nodes[node]);node=routeTree.next.get(node);}
+  if(path.length===1){
+    walkMap.setView(point,18);walkingStatus('Start and destination coincide','Both places use the same mapped approach.');return;
+  }
+  routeLine=L.polyline(path,{color:'#176fc2',weight:6,interactive:false}).addTo(walkMap);
+  walkMap.fitBounds(routeLine.getBounds(),{padding:[28,28],maxZoom:19,animate:false});
+  walkingStatus('Walking route preview',Math.round(routeTree.cost.get(origin.node))+' m · '+guidance(path));
+}
+function changeWalkOrigin(){
+  sessionNumber++;
+  endWatch();startDot?.remove();startDot=null;
+  $('fix-quality').textContent='';$('retry-gps').hidden=true;$('standalone-walk').hidden=true;
+  if($('walk-from').value)previewWalk();
+  else trackPosition();
+}
 function selectWalkTarget(){
   const id=$('walk-to').value, place=walkingPlaces.find(p=>p.id===id);
   const arrival=walkingData.arrivals[id];
@@ -135,17 +169,29 @@ function selectWalkTarget(){
     const dest=place.name+', Chhatrapati Shahu Ji Maharaj University, Kanpur, India';
     link.href='https://www.google.com/maps/dir/?'+new URLSearchParams({api:'1',destination:dest,travelmode:'walking',dir_action:'navigate'});
   }else link.removeAttribute('href');
+  $('view-place').hidden=!data.places.some(p=>p.id===id);
+  $('standalone-walk').href='https://campus-360-csjmu.botanicalfeast.chatgpt.site/'+(id?'#'+new URLSearchParams({place:id}):'');
+  if($('walk-from').value){previewWalk();return;}
+  if(arrival&&!fix)walkMap.setView(walkingData.nodes[arrival.node],17,{animate:false});
   if(!fix&&place&&!arrival)walkingStatus('Campus route unavailable','No confirmed walking approach for this destination.');
   updateWalk();
 }
 function gpsFailure(message,temporary=false){
   clearLivePosition();
   $('fix-quality').textContent='';
-  walkingStatus(message,temporary?'Listening for the next GPS update.':'Allow location in your browser settings, then retry.');
+  const embedded=window.self!==window.top;
+  $('standalone-walk').hidden=temporary||!embedded;
+  const help=embedded?'Open the campus map in your browser and allow location, or choose a starting place above.':'In Chrome, open site settings, set Location to Allow, then retry. Or choose a campus place under Start from.';
+  walkingStatus(message,temporary?'Listening for the next GPS update. You can also choose a starting place.':help);
   $('retry-gps').hidden=false;
 }
 function trackPosition(){
   endWatch();
+  const policy=document.permissionsPolicy||document.featurePolicy;
+  if(policy?.allowsFeature && !policy.allowsFeature('geolocation')){
+    gpsFailure('Live location is blocked in this view');
+    $('retry-gps').hidden=true;return;
+  }
   if(!navigator.geolocation||!window.isSecureContext){
     walkingStatus('Location is unavailable','Use an HTTPS browser with location services enabled.');return;
   }
@@ -190,6 +236,7 @@ async function openNavigation(id){
   if(dialog.open)return;
   dialog.showModal();
   const attempt=++sessionNumber;
+  $('walk-from').disabled=true;$('standalone-walk').hidden=true;$('view-place').hidden=true;
   $('approach-note').textContent='';$('walk-to').disabled=true;$('external-walk').hidden=true;$('retry-gps').hidden=true;$('recenter').hidden=true;$('fix-quality').textContent='';
   walkingStatus('Loading the campus walking map…');
   try{
@@ -205,8 +252,10 @@ async function openNavigation(id){
     }
     $('walk-to').replaceChildren(new Option('Choose a place',''),supported,other);
     $('walk-to').value=id;$('walk-to').disabled=false;
+    $('walk-from').replaceChildren(new Option('My live location',''),...walkingPlaces.filter(p=>walkingData.arrivals[p.id]).map(p=>new Option(p.name,p.id)));
+    $('walk-from').disabled=false;$('walk-from').value='';
     const extent=L.latLngBounds(walkingData.boundary);
-    walkMap=L.map('walk-map',{maxBounds:extent.pad(.06),maxBoundsViscosity:1,maxZoom:20,attributionControl:true,scrollWheelZoom:true});
+    walkMap=L.map('walk-map',{maxBounds:extent.pad(.06),maxBoundsViscosity:1,maxZoom:20,zoomSnap:0.25,attributionControl:true,scrollWheelZoom:true});
     walkMap.attributionControl.setPrefix(false);
     walkMap.attributionControl.addAttribution('© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>');
     walkMap.fitBounds(extent,{padding:[8,8]});walkMap.setMinZoom(walkMap.getZoom());
@@ -223,6 +272,12 @@ async function openNavigation(id){
 $('navigation').addEventListener('close',closeWalking);
 $('end-walk').onclick=$('stop-walk').onclick=()=>$('navigation').close();
 $('walk-to').onchange=selectWalkTarget;
+$('walk-from').onchange=changeWalkOrigin;
+$('view-place').onclick=()=>{
+  const place=data.places.find(p=>p.id===$('walk-to').value);
+  if(!place)return;
+  $('navigation').close();directoryView('explore');setLayer('plan');selectPlace(place);
+};
 $('recenter').onclick=()=>{follow=true;if(fix)walkMap.panTo(fix.point);$('recenter').hidden=true;};
 $('retry-gps').onclick=trackPosition;
 window.addEventListener('pagehide',()=>{if($('navigation').open){closeWalking();$('navigation').close();}});
