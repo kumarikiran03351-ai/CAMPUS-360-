@@ -2210,6 +2210,182 @@
         548,
         239
       ]
+    },
+    {
+      "planNumber": 12,
+      "id": "cafeteria",
+      "name": "Cafeteria",
+      "category": "Facilities",
+      "x": 599,
+      "y": 1363,
+      "aliases": [
+        "Cafe",
+        "Canteen",
+        "Cafetariea"
+      ],
+      "source": "Name supplied by campus map editor. Numbered location from CSJMU Green Audit Report, p. 21.",
+      "orthophotoPoint": [
+        295,
+        649
+      ]
+    },
+    {
+      "planNumber": 22,
+      "id": "ab-building",
+      "name": "AB Building",
+      "category": "Academics",
+      "x": 461,
+      "y": 1211,
+      "aliases": [
+        "AB"
+      ],
+      "source": "Name supplied by campus map editor. Numbered location from CSJMU Green Audit Report, p. 21.",
+      "orthophotoPoint": [
+        225,
+        579
+      ]
+    },
+    {
+      "planNumber": 23,
+      "id": "l1-hall",
+      "name": "L1 Hall",
+      "category": "Academics",
+      "x": 372,
+      "y": 1198,
+      "aliases": [
+        "L1",
+        "L-1 Hall"
+      ],
+      "source": "Name supplied by campus map editor. Numbered location from CSJMU Green Audit Report, p. 21.",
+      "orthophotoPoint": [
+        180,
+        572
+      ]
+    },
+    {
+      "planNumber": 24,
+      "id": "uiet-3",
+      "name": "UIET-3",
+      "category": "Academics",
+      "x": 322,
+      "y": 1127,
+      "aliases": [
+        "UIET 3"
+      ],
+      "source": "Name supplied by campus map editor. Numbered location from CSJMU Green Audit Report, p. 21.",
+      "orthophotoPoint": [
+        155,
+        540
+      ]
+    },
+    {
+      "planNumber": 25,
+      "id": "uiet-4",
+      "name": "UIET-4",
+      "category": "Academics",
+      "x": 355,
+      "y": 1018,
+      "aliases": [
+        "UIET 4"
+      ],
+      "source": "Name supplied by campus map editor. Numbered location from CSJMU Green Audit Report, p. 21.",
+      "orthophotoPoint": [
+        167,
+        490
+      ]
+    },
+    {
+      "planNumber": 21,
+      "id": "open-theatre",
+      "name": "Open Theatre",
+      "category": "Facilities",
+      "x": 369,
+      "y": 1107,
+      "aliases": [
+        "Open Theater",
+        "Open Therater"
+      ],
+      "source": "Name supplied by campus map editor. Numbered location from CSJMU Green Audit Report, p. 21.",
+      "orthophotoPoint": [
+        183,
+        536
+      ]
+    },
+    {
+      "planNumber": 39,
+      "id": "computer-center",
+      "name": "Computer Center",
+      "category": "Academics",
+      "x": 289,
+      "y": 1171,
+      "aliases": [
+        "Computer Centre"
+      ],
+      "source": "Name supplied by campus map editor. Numbered location from CSJMU Green Audit Report, p. 21."
+    },
+    {
+      "planNumber": 13,
+      "id": "health-science",
+      "name": "Health Science Department",
+      "category": "Academics",
+      "x": 454,
+      "y": 1379,
+      "aliases": [
+        "Health Sciences"
+      ],
+      "source": "Name supplied by campus map editor. Numbered location from CSJMU Green Audit Report, p. 21.",
+      "orthophotoPoint": [
+        222,
+        655
+      ]
+    },
+    {
+      "planNumber": 5,
+      "id": "parking",
+      "name": "Parking",
+      "category": "Facilities",
+      "x": 695,
+      "y": 1683,
+      "aliases": [
+        "Car park"
+      ],
+      "source": "Name supplied by campus map editor. Numbered location from CSJMU Green Audit Report, p. 21."
+    },
+    {
+      "planNumber": 14,
+      "id": "agriculture",
+      "name": "Agriculture Department",
+      "category": "Academics",
+      "x": 341,
+      "y": 1577,
+      "aliases": [
+        "Agriculture",
+        "Agricultural Department"
+      ],
+      "source": "Name supplied by campus map editor. Numbered location from CSJMU Green Audit Report, p. 21.",
+      "orthophotoPoint": [
+        175,
+        754
+      ]
+    },
+    {
+      "id": "police-station",
+      "name": "Police Station",
+      "category": "Facilities",
+      "x": 573,
+      "y": 1604,
+      "orthophotoPoint": [
+        288,
+        768
+      ],
+      "planNumber": null,
+      "locationNote": "Opposite site 6",
+      "aliases": [
+        "Police Chowki",
+        "Campus police",
+        "Police station opposite 6"
+      ],
+      "source": "Campus map editor’s green location mark, registered to the plan using adjacent buildings."
     }
   ],
   "orthophoto": {
@@ -2234,6 +2410,55 @@
       "title": "CSJMU university fibre-network plates",
       "page": 30,
       "url": "https://applications.csjmu.ac.in/naacfiles/misc/CSJMU%20Kanpur%403%20Sal%20Bemisal.pdf#page=30"
+    }
+  ],
+  "editorRoads": [
+    {
+      "plan": [
+        [
+          424,
+          1518
+        ],
+        [
+          441,
+          1522
+        ],
+        [
+          561,
+          1522
+        ],
+        [
+          565,
+          1526
+        ],
+        [
+          564,
+          1632
+        ]
+      ],
+      "aerial": [
+        [
+          210,
+          724
+        ],
+        [
+          219,
+          726
+        ],
+        [
+          280,
+          727
+        ],
+        [
+          282,
+          730
+        ],
+        [
+          284,
+          782
+        ]
+      ],
+      "source": "Campus map editor’s red road trace opposite site 6."
     }
   ]
 }

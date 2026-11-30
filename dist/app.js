@@ -11,8 +11,8 @@ const groups = {
 const symbols = {library:'book-open',auditorium:'theater',pool:'waves',stadium:'trophy',pharmacy:'pill','fine-art':'palette',bioscience:'microscope',multipurpose:'landmark','guest-house':'house'};
 const shortNames = {library:'Central Library',auditorium:'University Auditorium',pool:'Swimming Pool',bioscience:'Bioscience & Biotechnology',stadium:'University Stadium'};
 const styleFor = group => '--ink:'+groups[group][1]+';--pale:'+groups[group][2];
-let data, map, base, bounds, layer, category='All', savedOnly=false, selected=null, outline, route, positionMarker, timer;
-let roads, roadLayer;
+let data, map, base, bounds, layer, category='All', savedOnly=false, selected=null, outline, timer;
+let roads, roadLayer, editorRoadLayer;
 const pins = new Map();
 let bookmarks = new Set();
 let recent = [];
@@ -64,7 +64,7 @@ function notify(message) {
 function filtered() {
   const q=$('query').value.toLowerCase().trim();
   const candidates=recentOnly ? recent.map(id=>data.places.find(p=>p.id===id)).filter(Boolean) : data.places;
-  return candidates.filter(p=>(!savedOnly||bookmarks.has(p.id))&&(category==='All'||p.category===category)&&[p.name,p.category,...p.aliases].join(' ').toLowerCase().includes(q));
+  return candidates.filter(p=>(!savedOnly||bookmarks.has(p.id))&&(category==='All'||p.category===category)&&([p.name,p.category,...p.aliases].join(' ').toLowerCase().includes(q)||String(p.planNumber)===q.replace(/^#/,'')));
 }
 function renderDirectory() {
   const places=filtered();
@@ -73,7 +73,7 @@ function renderDirectory() {
   $('places').innerHTML=places.map(p=>'<button class="row '+(selected?.id===p.id?'selected':'')+'" data-id="'+p.id+'"><span class="cat-icon" style="'+styleFor(p.category)+'">'+icon(symbols[p.id]||groups[p.category][0])+'</span><span><strong>'+esc(shortNames[p.id]||p.name)+'</strong><small>'+esc(p.category)+'</small></span>'+icon('chevron-right')+'</button>').join('') || '<p class="empty">'+(recentOnly&&!recent.length?'Places you open on this device will appear here.':savedOnly&&!bookmarks.size?'Save a campus place to find it here.':'No matching campus places. Try another name or category.')+'</p>';
   $('saved-count').textContent=bookmarks.size;
   for (const [id,marker] of pins) {
-    if (places.some(p=>p.id===id)) marker.addTo(map); else marker.remove();
+    if (places.some(p=>p.id===id && (layer==='plan'||p.orthophotoPoint))) marker.addTo(map); else marker.remove();
   }
   drawIcons(); layoutLabels();
 }
@@ -91,7 +91,7 @@ function layoutLabels() {
     const x=right?p.x+16:p.x-16-width, y=p.y-30;
     const rect=[x,y,x+width,y+22];
     if (occupied.some(r=>r[0]<rect[2]&&r[2]>rect[0]&&r[1]<rect[3]&&r[3]>rect[1])) continue;
-    if (visible.some(([other,m])=>{if(other===id) return false; const a=map.latLngToContainerPoint(m.getLatLng());return a.x+13>rect[0]&&a.x-13<rect[2]&&a.y>rect[1]&&a.y-31<rect[3];})) continue;
+    if (id!==selected?.id && visible.some(([other,m])=>{if(other===id) return false; const a=map.latLngToContainerPoint(m.getLatLng());return a.x+13>rect[0]&&a.x-13<rect[2]&&a.y>rect[1]&&a.y-31<rect[3];})) continue;
     marker.getTooltip().options.direction=right?'right':'left';marker.getTooltip().options.offset=[right?14:-14,-18];marker.openTooltip(); occupied.push(rect);
   }
 }
@@ -105,6 +105,7 @@ function setLayer(next) {
   const previousSelection=selected;
   clearSelection(); $('notice').hidden=true;
   if(base)base.remove();
+  if(editorRoadLayer)editorRoadLayer.remove();
   layer=next; const datum=next==='plan'?data:data.orthophoto;
   const imageBounds=L.latLngBounds([0,0],[datum.height,datum.width]);
   const context=roads[next==='plan'?'layout':'orthophoto'];
@@ -123,62 +124,44 @@ function setLayer(next) {
     L.polyline(points,{...style,color:'#fafbf6',weight:width}).addTo(roadLayer);
   }
   base=L.imageOverlay(next==='plan'?'assets/site-plan.webp':datum.image,imageBounds,{alt:next==='plan'?'Official CSJMU campus site plan':'CSJMU campus orthophoto'}).addTo(map);
+  editorRoadLayer=L.layerGroup().addTo(map);
+  for(const road of data.editorRoads||[]){
+    const geometry=road[next].map(point);
+    for(const [weight,color] of [[5,'#83947c'],[3,'#faf9e9']]){
+      L.polyline(geometry,{weight,color,interactive:false,pane:'mappedRoad'}).addTo(editorRoadLayer);
+    }
+  }
   for(const p of data.places){
+    if(next==='aerial'&&!p.orthophotoPoint)continue;
     const pos=next==='plan'?xy([p.x,p.y]):[datum.height-p.orthophotoPoint[1],p.orthophotoPoint[0]];
     pins.get(p.id).setLatLng(pos);
   }
   zoomLimits();
   $('plan').classList.toggle('active',next==='plan'); $('aerial').classList.toggle('active',next==='aerial');
   $('credit').textContent=next==='plan'?'CSJMU · Green Audit Report':'CSJMU · Sustainability Report 2024–25';
-  if(positionMarker)positionMarker.remove();
   renderDirectory(); updateZoom();
-  if(previousSelection) selectPlace(previousSelection);
+  if(previousSelection && (next==='plan'||previousSelection.orthophotoPoint)) selectPlace(previousSelection);
 }
 function clearSelection(){
-  selected=null; if(outline)outline.remove(); if(route)route.remove();
+  selected=null; if(outline)outline.remove(); 
   document.querySelectorAll('.pin-selected').forEach(el=>el.classList.remove('pin-selected'));
   $('detail').hidden=true;
 }
 function showDetail(){
   const p=selected;
-  const starts=(data.network?.entrances?.[p.id] ? data.places.filter(q=>q.id!==p.id&&data.network.entrances[q.id]) : []);
-  $('detail').innerHTML='<button class="dismiss" aria-label="Close place details">'+icon('x')+'</button><small>'+p.category+' · Site plan '+p.planNumber+'</small><h2>'+esc(p.name)+'</h2>'+(starts.length?'<label>Walk from <select id="start"><option value="">Choose a place</option>'+starts.map(q=>'<option value="'+q.id+'">'+esc(q.name)+'</option>').join('')+'</select></label>':'')+'<div class="place-actions"><button id="directions" class="action primary-action" aria-expanded="false">'+icon('signpost')+'Directions</button><button id="save-place" class="action">'+icon(bookmarks.has(p.id)?'bookmark-check':'bookmark')+(bookmarks.has(p.id)?'Saved':'Save')+'</button><button id="share-place" class="action">'+icon('share-2')+'Share</button></div><p id="route-status" hidden>Walking directions are unavailable for this place until its pedestrian connection is verified.</p>';
+  $('detail').innerHTML='<button class="dismiss" aria-label="Close place details">'+icon('x')+'</button><small>'+p.category+' · '+(p.locationNote||'Site plan '+p.planNumber)+'</small><h2>'+esc(p.name)+'</h2>' +'<div class="place-actions"><button id="directions" class="action primary-action" aria-haspopup="dialog">'+icon('signpost')+'Directions</button><button id="save-place" class="action">'+icon(bookmarks.has(p.id)?'bookmark-check':'bookmark')+(bookmarks.has(p.id)?'Saved':'Save')+'</button><button id="share-place" class="action">'+icon('share-2')+'Share</button></div>';
   $('detail').hidden=false; drawIcons();
   $('share-place').onclick=()=>sharePlace(p);
-  $('directions').onclick=()=>{
-    if(starts.length){$('start').focus();return;}
-    const status=$('route-status');
-    status.hidden=!status.hidden;
-    $('directions').setAttribute('aria-expanded',String(!status.hidden));
-  };
+  $('directions').onclick=()=>openNavigation(p.id);
   $('detail').querySelector('.dismiss').onclick=()=>{clearSelection();renderDirectory()};
-  if($('start')) $('start').onchange=e=>walk(e.target.value,p.id);
   $('save-place').onclick=()=>{if(bookmarks.has(p.id))bookmarks.delete(p.id);else bookmarks.add(p.id);try{localStorage.setItem('campus360.saved',JSON.stringify([...bookmarks]));}catch{} if(savedOnly&&!bookmarks.has(p.id))clearSelection();else showDetail();renderDirectory();};
 }
 function selectPlace(p) {
+  if(layer==='aerial'&&!p.orthophotoPoint)setLayer('plan');
   clearSelection();selected=p;remember(p.id);
   if(layer==='plan'&&p.polygon)outline=L.polygon(p.polygon.map(xy),{color:'#26573c',weight:3,fillColor:'#b9d672',fillOpacity:.55,interactive:false}).addTo(map);
   map.setView(pins.get(p.id).getLatLng(),Math.max(map.getZoom(),map.getMinZoom()+1.5),{animate:false});
   renderDirectory();pins.get(p.id).getElement()?.querySelector('.pin').classList.add('pin-selected');showDetail();
-}
-// The graph accepts surveyed image-pixel nodes and directed, verified pedestrian edges only.
-function walk(start,end){
-  if(route)route.remove(); if(!start)return;
-  const {nodes,edges,entrances}=data.network, from=entrances[start],to=entrances[end];
-  const remaining=new Set(Object.keys(nodes)), distances=new Map([[from,0]]),prev=new Map();
-  while(remaining.size){
-    const u=[...remaining].sort((a,b)=>(distances.get(a)??Infinity)-(distances.get(b)??Infinity))[0];
-    if(!distances.has(u)||u===to)break;
-    remaining.delete(u);
-    for(const edge of edges.filter(e=>e.verified===true&&e.from===u&&remaining.has(e.to))){
-      const geometry=[nodes[u],...(edge.via||[]),nodes[edge.to]];
-      const cost=geometry.slice(1).reduce((s,p,i)=>s+Math.hypot(p[0]-geometry[i][0],p[1]-geometry[i][1]),distances.get(u));
-      if(cost<(distances.get(edge.to)??Infinity)){distances.set(edge.to,cost);prev.set(edge.to,edge);}
-    }
-  }
-  if(!distances.has(to))return notify('No verified pedestrian route connects these places.');
-  let u=to,points=[nodes[to]];while(u!==from){const edge=prev.get(u);points.unshift(nodes[edge.from],...(edge.via||[]));u=edge.from;}
-  route=L.polyline(points.map(xy),{color:'#215e52',weight:5}).addTo(map);map.fitBounds(route.getBounds(),{padding:[40,40]});
 }
 function updateZoom(){ $('zoom-out').disabled=map.getZoom()<=map.getMinZoom()+.01; $('zoom-in').disabled=map.getZoom()>=map.getMaxZoom()-.01;}
 async function init(){
@@ -189,6 +172,7 @@ async function init(){
     return response.json();
   }));
   map=L.map('map',{crs:L.CRS.Simple,attributionControl:false,zoomControl:false,zoomAnimation:false,zoomSnap:0,zoomDelta:.5,maxBoundsViscosity:1,bounceAtZoomLimits:false});
+  map.createPane('mappedRoad').style.zIndex=410;
   map.createPane('roadContext').style.zIndex=220;
   for(const p of data.places){
     const marker=L.marker(xy([p.x,p.y]),{title:p.name,alt:p.name,icon:L.divIcon({className:'map-marker',iconSize:[32,36],iconAnchor:[16,34],html:'<span class="pin" style="'+styleFor(p.category)+'">'+icon(symbols[p.id]||groups[p.category][0])+'</span>'})});
@@ -216,23 +200,9 @@ async function init(){
   };
   window.addEventListener('hashchange',openSharedPlace);
   openSharedPlace();
-  $('locate').onclick=locate;
+  $('locate').onclick=()=>openNavigation(selected?.id || '');
   for(const id of ['about','sources'])$(id).onclick=()=>$('info').showModal();
   $('close').onclick=()=>$('info').close();
   document.addEventListener('keydown',e=>{if(e.key==='/'&&!document.querySelector('dialog[open]')&&document.activeElement!==$('query')){e.preventDefault();$('query').focus();}});
-}
-function locate(){
-  const c=data.gpsCalibration;
-  if(!c?.verified)return notify('GPS positioning is unavailable until this campus plan has verified geographic calibration.');
-  if(!navigator.geolocation)return notify('This browser does not support GPS positioning.');
-  navigator.geolocation.getCurrentPosition(({coords})=>{
-    const pixel=c.wgs84ToPixel.map(([a,b,d])=>a*coords.longitude+b*coords.latitude+d);
-    // Only show fixes inside the calibrated campus coverage polygon.
-    let inside=false; const [x,y]=pixel,ring=c.coverage;
-    for(let i=0,j=ring.length-1;i<ring.length;j=i++){const [ax,ay]=ring[i],[bx,by]=ring[j];if((ay>y)!==(by>y)&&x<(bx-ax)*(y-ay)/(by-ay)+ax)inside=!inside;}
-    if(!inside)return notify('Your location is outside the calibrated campus area.');
-    if(layer!=='plan')setLayer('plan');if(positionMarker)positionMarker.remove();
-    positionMarker=L.circleMarker(xy(pixel),{radius:7,color:'#fff',fillColor:'#267bc5',fillOpacity:1}).addTo(map);map.panTo(xy(pixel));
-  },()=>notify('Your location could not be obtained. Check browser location permissions.'),{enableHighAccuracy:true,timeout:10000});
 }
 init().catch(()=>notify('The campus map could not load. Refresh to try again.'));
