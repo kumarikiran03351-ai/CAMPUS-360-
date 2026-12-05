@@ -1,7 +1,7 @@
 'use strict';
 let walkingData, walkingRequest, walkMap, liveDot, accuracyCircle, destinationDot, routeLine;
 let sessionNumber=0, watchId=null, staleTimer=null, follow=true, fix=null;
-let walkingPlaces=[], routeTree=null, startDot=null;
+let walkingPlaces=[], routeTree=null, startDot=null, routeViewKey=null;
 
 function walkingStatus(instruction, detail='') {
   $('walk-step').textContent=instruction;
@@ -28,7 +28,7 @@ function closeWalking(){
   sessionNumber++;
   endWatch();
   if(walkMap)walkMap.remove();
-  walkMap=null;destinationDot=null;routeTree=null;startDot=null;
+  walkMap=null;destinationDot=null;routeTree=null;startDot=null;routeViewKey=null;
 }
 function isInside(point,ring){
   const [y,x]=point;let inside=false;
@@ -99,13 +99,19 @@ function guidance(path){
   }
   return 'Follow the highlighted path';
 }
+function fitRoute(key){
+  if(routeLine && key!==routeViewKey){
+    walkMap.fitBounds(routeLine.getBounds(),{padding:[28,28],maxZoom:18,animate:false});
+    routeViewKey=key;
+  }
+}
 function updateWalk(){
   const arrival=walkingData.arrivals[$('walk-to').value];
   removeWalkRoute();
   if(!fix)return;
   const {point,accuracy}=fix;
   if(!isInside(point,walkingData.boundary)){
-    walkingStatus('You are outside the mapped campus','Campus guidance starts when you enter the mapped area.');
+    previewWalk('main-gate',true);
     return;
   }
   if(accuracy>25){
@@ -113,6 +119,7 @@ function updateWalk(){
   }
   if(!$('walk-to').value){walkingStatus('Your location is live','Choose a destination to start walking.');return;}
   if(!arrival){walkingStatus('Campus route unavailable','This destination has no confirmed walking approach.');return;}
+  startDot?.remove();startDot=null;
   const path=pathFrom(point);
   if(!path){walkingStatus('No connected walking route here','Guidance resumes on a mapped path connected to the destination.');return;}
   const length=path.slice(1).reduce((s,p,i)=>s+meters(path[i],p),0);
@@ -120,10 +127,11 @@ function updateWalk(){
     walkingStatus('You have reached the mapped approach',arrival.label);return;
   }
   routeLine=L.polyline(path,{color:'#176fc2',opacity:.95,weight:6,interactive:false}).addTo(walkMap);
+  fitRoute('live-'+$('walk-to').value);
   walkingStatus(guidance(path),Math.round(length)+' m along the path · '+arrival.label);
 }
-function previewWalk(){
-  const origin=walkingData.arrivals[$('walk-from').value];
+function previewWalk(originId=$('walk-from').value, outside=false){
+  const origin=walkingData.arrivals[originId];
   removeWalkRoute();
   startDot?.remove();startDot=null;
   if(!origin)return;
@@ -146,11 +154,12 @@ function previewWalk(){
     walkMap.setView(point,18);walkingStatus('Start and destination coincide','Both places use the same mapped approach.');return;
   }
   routeLine=L.polyline(path,{color:'#176fc2',weight:6,interactive:false}).addTo(walkMap);
-  walkMap.fitBounds(routeLine.getBounds(),{padding:[28,28],maxZoom:19,animate:false});
-  walkingStatus('Walking route preview',Math.round(routeTree.cost.get(origin.node))+' m · '+guidance(path));
+  fitRoute('preview-'+originId+'-'+$('walk-to').value);
+  walkingStatus(outside?'Route from Main Gate':'Walking route preview',Math.round(routeTree.cost.get(origin.node))+' m · '+guidance(path));
+  if(outside)$('fix-quality').textContent='You are outside campus. This route starts just inside Main Gate.';
 }
 function changeWalkOrigin(){
-  sessionNumber++;
+  sessionNumber++;routeViewKey=null;
   endWatch();startDot?.remove();startDot=null;
   $('fix-quality').textContent='';$('retry-gps').hidden=true;$('standalone-walk').hidden=true;
   if($('walk-from').value)previewWalk();
@@ -161,6 +170,7 @@ function selectWalkTarget(){
   const arrival=walkingData.arrivals[id];
   if(destinationDot)destinationDot.remove();
   $('approach-note').textContent=place?(arrival?'Mapped approach: '+arrival.label:'No mapped pedestrian approach for this destination.'):'';
+  routeViewKey=null;
   routeTree=arrival?shortestPaths(arrival.node):null;
   if(arrival)destinationDot=L.marker(walkingData.nodes[arrival.node],{icon:L.divIcon({className:'walk-target',iconSize:[15,15]}),title:arrival.label}).bindTooltip(esc(arrival.label)).addTo(walkMap);
   const link=$('external-walk');
