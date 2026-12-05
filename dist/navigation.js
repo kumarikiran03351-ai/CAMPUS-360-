@@ -191,8 +191,16 @@ function gpsFailure(message,temporary=false){
   const help=embedded?'Open the campus map in your browser and allow location, or choose a starting place above.':'In Chrome, open site settings, set Location to Allow, then retry. Or choose a campus place under Start from.';
   walkingStatus(message,temporary?'Listening for the next GPS update. You can also choose a starting place.':help);
   $('retry-gps').hidden=false;
+  if(!temporary && walkingData.arrivals[$('walk-to').value]){
+    $('walk-from').value='main-gate';
+    previewWalk();
+    $('fix-quality').textContent=message+'. Showing the route from Main Gate. Enable location and retry for live guidance.';
+  }
 }
 function trackPosition(){
+  $('walk-from').value='';
+  startDot?.remove();startDot=null;
+  routeViewKey=null;
   endWatch();
   const policy=document.permissionsPolicy||document.featurePolicy;
   if(policy?.allowsFeature && !policy.allowsFeature('geolocation')){

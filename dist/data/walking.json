@@ -5381,6 +5381,13 @@
       "node": "8814710075",
       "label": "Campus road just inside the main gate",
       "source": "https://www.openstreetmap.org/node/8814710075"
+    },
+    "library": {
+      "node": "8814691302",
+      "label": "Campus road east of Central Library",
+      "source": "https://csjmu.ac.in/wp-content/uploads/docs/2024/11/CSJMU-Sustainability-Report-2024-25.pdf#page=30",
+      "nodeUrl": "https://www.openstreetmap.org/node/8814691302",
+      "note": "Route ends on the mapped campus road alongside the library. Building entrance connection is not mapped."
     }
   },
   "buildings": [
