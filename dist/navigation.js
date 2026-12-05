@@ -1,9 +1,11 @@
 'use strict';
 let walkingData, walkingRequest, walkMap, liveDot, accuracyCircle, destinationDot, routeLine;
+let dockingRoute=false;
 let sessionNumber=0, watchId=null, staleTimer=null, follow=true, fix=null;
 let walkingPlaces=[], routeTree=null, startDot=null, routeViewKey=null;
 
 function walkingStatus(instruction, detail='') {
+  $('view-route').disabled=!routeLine;
   $('walk-step').textContent=instruction;
   $('walk-distance').textContent=detail;
 }
@@ -25,6 +27,9 @@ function endWatch(){
   clearLivePosition();
 }
 function closeWalking(){
+  if(dockingRoute){dockingRoute=false;return;}
+  $('navigation').classList.remove('main-route');
+  document.body.append($('navigation'));
   sessionNumber++;
   endWatch();
   if(walkMap)walkMap.remove();
@@ -173,14 +178,6 @@ function selectWalkTarget(){
   routeViewKey=null;
   routeTree=arrival?shortestPaths(arrival.node):null;
   if(arrival)destinationDot=L.marker(walkingData.nodes[arrival.node],{icon:L.divIcon({className:'walk-target',iconSize:[15,15]}),title:arrival.label}).bindTooltip(esc(arrival.label)).addTo(walkMap);
-  const link=$('external-walk');
-  link.hidden=!place;
-  if(place){
-    const dest=place.name+', Chhatrapati Shahu Ji Maharaj University, Kanpur, India';
-    link.href='https://www.google.com/maps/dir/?'+new URLSearchParams({api:'1',destination:dest,travelmode:'walking',dir_action:'navigate'});
-  }else link.removeAttribute('href');
-  $('view-place').hidden=!data.places.some(p=>p.id===id);
-  $('standalone-walk').href='https://campus-360-csjmu.botanicalfeast.chatgpt.site/'+(id?'#'+new URLSearchParams({place:id}):'');
   if($('walk-from').value){previewWalk();return;}
   if(arrival&&!fix)walkMap.setView(walkingData.nodes[arrival.node],17,{animate:false});
   if(!fix&&place&&!arrival)walkingStatus('Campus route unavailable','No confirmed walking approach for this destination.');
@@ -243,11 +240,17 @@ function trackPosition(){
 }
 async function openNavigation(id){
   const dialog=$('navigation');
-  if(dialog.open)return;
+  if(dialog.open){
+    if(dialog.classList.contains('main-route')){
+      if(id){$('walk-to').value=id;selectWalkTarget();}
+      return;
+    }
+    return;
+  }
   dialog.showModal();
   const attempt=++sessionNumber;
-  $('walk-from').disabled=true;$('standalone-walk').hidden=true;$('view-place').hidden=true;
-  $('approach-note').textContent='';$('walk-to').disabled=true;$('external-walk').hidden=true;$('retry-gps').hidden=true;$('recenter').hidden=true;$('fix-quality').textContent='';
+  $('walk-from').disabled=true;$('standalone-walk').hidden=true;
+  $('approach-note').textContent='';$('walk-to').disabled=true;$('retry-gps').hidden=true;$('recenter').hidden=true;$('fix-quality').textContent='';
   walkingStatus('Loading the campus walking map…');
   try{
     walkingRequest??=fetch('data/walking.json').then(r=>{if(!r.ok)throw Error();return r.json();}).catch(error=>{walkingRequest=null;throw error;});
@@ -273,6 +276,11 @@ async function openNavigation(id){
     for(const building of walkingData.buildings||[])L.polygon(building.points,{color:'#aaa993',weight:1,fillColor:'#c9c7af',fillOpacity:1,interactive:false}).addTo(walkMap);
     L.polyline(walkingData.edges.map(([a,b])=>[walkingData.nodes[a],walkingData.nodes[b]]),{color:'#fffdf6',weight:4,interactive:false}).addTo(walkMap);
     walkMap.on('dragstart',()=>{follow=false;$('recenter').hidden=!liveDot;});
+    for(const [id,arrival] of Object.entries(walkingData.arrivals)){
+      const place=walkingPlaces.find(p=>p.id===id);
+      L.circleMarker(walkingData.nodes[arrival.node],{radius:3,color:'#48684d',weight:1,fillOpacity:1})
+        .bindTooltip(esc(place?.name||arrival.label),{direction:'top'}).addTo(walkMap);
+    }
     selectWalkTarget();trackPosition();
   }catch{
     if(attempt!==sessionNumber)return;
@@ -280,14 +288,21 @@ async function openNavigation(id){
   }
 }
 $('navigation').addEventListener('close',closeWalking);
-$('end-walk').onclick=$('stop-walk').onclick=()=>$('navigation').close();
+$('end-walk').onclick=()=>$('navigation').close();
+$('view-route').onclick=()=>{
+  if(!routeLine||!walkMap)return;
+  const dialog=$('navigation');
+  dockingRoute=true;
+  dialog.close();
+  document.querySelector('.map-frame').append(dialog);
+  dialog.classList.add('main-route');
+  dialog.show();
+  walkMap.invalidateSize({animate:false});
+  routeViewKey=null;
+  fitRoute('main-'+$('walk-to').value);
+};
 $('walk-to').onchange=selectWalkTarget;
 $('walk-from').onchange=changeWalkOrigin;
-$('view-place').onclick=()=>{
-  const place=data.places.find(p=>p.id===$('walk-to').value);
-  if(!place)return;
-  $('navigation').close();directoryView('explore');setLayer('plan');selectPlace(place);
-};
 $('recenter').onclick=()=>{follow=true;if(fix)walkMap.panTo(fix.point);$('recenter').hidden=true;};
 $('retry-gps').onclick=trackPosition;
 window.addEventListener('pagehide',()=>{if($('navigation').open){closeWalking();$('navigation').close();}});
