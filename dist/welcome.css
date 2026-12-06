@@ -1,0 +1,25 @@
+@font-face{font-family:DM;src:url(assets/dm-sans.ttf);font-display:swap}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:#080c09;color:#fff;font-family:DM,Arial,sans-serif}
+a{color:inherit;text-decoration:none}
+a:focus-visible{outline:3px solid #d6f6b6;outline-offset:6px}
+.welcome-header{height:86px;padding:0 38px;display:flex;align-items:center;justify-content:space-between;gap:24px;background:#080c09}
+.wordmark{font-size:27px;font-weight:700;letter-spacing:-1.2px;white-space:nowrap}.wordmark span{font-weight:400;color:#b8cbaa;margin-left:3px}
+.university-name{color:#a2aca1;font-size:14px}
+.header-explore{font-size:14px;border-bottom:1px solid #7a8a73;padding:6px 0}
+.welcome{position:relative;min-height:calc(100svh - 86px);overflow:hidden;display:flex;align-items:center;flex-direction:column;isolation:isolate}
+.photo-wall{position:absolute;inset:-40px 24px -85px;display:grid;grid-template-columns:1fr 1.2fr 1.2fr 1fr;gap:15px;z-index:-3;transform:rotate(-2deg) scale(1.04)}
+.photo-column{display:flex;flex-direction:column;gap:15px}
+.photo-column img{display:block;width:100%;height:clamp(190px,31vh,350px);object-fit:cover;border-radius:9px;filter:saturate(.75)}
+.col-two{transform:translateY(56px)}.col-three{transform:translateY(-30px)}.col-four{transform:translateY(90px)}
+.shade{position:absolute;inset:0;z-index:-2;background:linear-gradient(180deg,#080c09c7 0%,#080c0975 29%,#080c094d 48%,#080c099e 72%,#080c09f0 100%)}
+h1{font-size:clamp(65px,13.5vw,210px);font-weight:500;line-height:1.08;letter-spacing:-.065em;margin:30px 0 0;text-align:center;white-space:nowrap;text-shadow:0 4px 45px #0003}
+.hero-action{margin-top:auto;padding:65px 20px 90px;text-align:center}
+.hero-action p{font-size:clamp(18px,2vw,27px);font-weight:500;line-height:1.35;max-width:500px;margin:0 auto 24px;text-shadow:0 2px 12px #000}
+.explore-button{display:inline-flex;align-items:center;justify-content:center;border-radius:40px;background:#fff;color:#142018;font-size:18px;font-weight:600;padding:16px 48px;min-width:174px;box-shadow:0 8px 36px #0004;transition:background .18s,transform .18s}
+.explore-button:hover{background:#e8f2de;transform:translateY(-2px)}
+footer{width:100%;display:flex;justify-content:space-between;gap:15px;padding:0 38px 23px;font-size:12px;color:#b1bcac}
+footer a:hover{text-decoration:underline}
+@media(min-height:850px){.hero-action{padding-bottom:125px}}
+@media(max-width:700px){.welcome-header{height:70px;padding:0 20px;gap:12px}.wordmark{font-size:23px}.university-name{display:none}.header-explore{font-size:13px}.welcome{min-height:calc(100svh - 70px)}h1{margin-top:65px;font-size:15vw}.photo-wall{inset:-20px -60% -90px;gap:10px;grid-template-columns:repeat(4,1fr)}.photo-column{gap:10px}.photo-column img{height:230px}.hero-action{padding-bottom:90px;padding-top:100px}.hero-action p{max-width:280px;font-size:21px}footer{padding:0 20px 20px;font-size:10px}}
+@media(prefers-reduced-motion:reduce){.explore-button{transition:none}}
