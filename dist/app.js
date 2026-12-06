@@ -164,8 +164,50 @@ function selectPlace(p) {
   renderDirectory();pins.get(p.id).getElement()?.querySelector('.pin').classList.add('pin-selected');showDetail();
 }
 function updateZoom(){ $('zoom-out').disabled=map.getZoom()<=map.getMinZoom()+.01; $('zoom-in').disabled=map.getZoom()>=map.getMaxZoom()-.01;}
+function initDirectoryScrollbar(){
+  const directory=$('campus-directory'), track=$('directory-scrollbar'), thumb=track.querySelector('.directory-scrollbar-thumb');
+  const maxScroll=()=>Math.max(0,directory.scrollHeight-directory.clientHeight);
+  const thumbHeight=()=>Math.min(track.clientHeight,Math.max(42,track.clientHeight*directory.clientHeight/directory.scrollHeight));
+  function sync(){
+    const max=maxScroll();track.hidden=max<2;
+    if(!max)return;
+    const height=thumbHeight();thumb.style.height=height+'px';
+    thumb.style.top=(directory.scrollTop/max)*(track.clientHeight-height)+'px';
+    track.setAttribute('aria-valuemax',Math.round(max));
+    track.setAttribute('aria-valuenow',Math.round(directory.scrollTop));
+  }
+  let grab=null;
+  track.addEventListener('pointerdown',event=>{
+    event.preventDefault();track.focus();
+    const rect=track.getBoundingClientRect(),top=thumb.offsetTop;
+    grab=event.target===thumb?event.clientY-rect.top-top:thumbHeight()/2;
+    track.setPointerCapture(event.pointerId);
+    move(event);
+  });
+  function move(event){
+    if(grab===null)return;
+    const rect=track.getBoundingClientRect(),range=track.clientHeight-thumbHeight();
+    directory.scrollTop=range?Math.max(0,Math.min(range,event.clientY-rect.top-grab))/range*maxScroll():0;
+  }
+  track.addEventListener('pointermove',move);
+  track.addEventListener('pointerup',()=>grab=null);
+  track.addEventListener('pointercancel',()=>grab=null);
+  track.addEventListener('keydown',event=>{
+    const steps={ArrowDown:64,ArrowUp:-64,PageDown:directory.clientHeight*.85,PageUp:-directory.clientHeight*.85};
+    if(event.key==='Home')directory.scrollTop=0;
+    else if(event.key==='End')directory.scrollTop=maxScroll();
+    else if(event.key in steps)directory.scrollTop+=steps[event.key];
+    else return;
+    event.preventDefault();
+  });
+  directory.addEventListener('scroll',sync,{passive:true});
+  new ResizeObserver(sync).observe(directory);
+  new ResizeObserver(sync).observe($('places'));
+  requestAnimationFrame(sync);
+}
 async function init(){
   drawIcons();
+  initDirectoryScrollbar();
   [data, roads]=await Promise.all(['campus','roads'].map(async name=>{
     const response=await fetch('data/'+name+'.json');
     if(!response.ok) throw Error('Campus data unavailable');

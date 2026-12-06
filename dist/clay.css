@@ -65,7 +65,19 @@ dialog::backdrop { background:#34465366; backdrop-filter:blur(5px); }
 #view-route:disabled { background:#dce4e9; color:#5b6e79; box-shadow:var(--clay-inset); }
 .leaflet-control-zoom { border:0!important; border-radius:12px; overflow:hidden; box-shadow:var(--clay-small)!important; }
 .leaflet-control-zoom a { background:#f4f7fb; color:#345343; }
+/* The directory scrolls as one panel, with a full-height visible drag track. */
+.directory-shell { position:relative; min-width:0; min-height:0; }
+.directory-shell aside { height:100%; overflow-x:hidden; overflow-y:auto; scrollbar-width:none; }
+.directory-shell aside::-webkit-scrollbar { display:none; }
+.directory-scrollbar { position:absolute; top:14px; bottom:14px; right:6px; width:14px; z-index:4; border-radius:12px; background:#d7e4dc; box-shadow:inset 2px 2px 4px #8ba99b66,1px 0 1px #fff; cursor:pointer; touch-action:none; }
+.directory-scrollbar-thumb { position:absolute; top:0; left:2px; right:2px; min-height:42px; border-radius:9px; background:linear-gradient(#5d9476,#336c53); box-shadow:inset 1px 1px 2px #ffffff99,1px 2px 4px #315e4a80; }
+.directory-scrollbar:focus-visible { outline:3px solid #537797; outline-offset:3px; }
+.directory-scrollbar[hidden] { display:none; }
+#places { flex:none; overflow:visible; }
+#sources { position:sticky; bottom:0; z-index:2; flex-shrink:0; box-shadow:0 -6px 12px #d5dfe870; }
 @media(max-width:760px) {
+  .directory-shell { grid-row:2; }
+  .directory-scrollbar { top:9px; bottom:9px; right:4px; }
   main:not(.welcome) { padding:8px;gap:10px; }
   aside { border-radius:21px; }
   .map-frame { border-radius:21px;border-width:3px; }
