@@ -107,3 +107,24 @@ body:has(.welcome) { background:var(--clay-bg); }
 }
 @media(prefers-reduced-motion:reduce){button{transition:none}}
 html:has(.welcome) { background:var(--clay-bg); }
+/* Let the campus photographs remain visible behind the welcome copy. */
+.hero-action { background:transparent; border:0; box-shadow:none; }
+.hero-action p { text-shadow:0 2px 4px #ffffff, 0 0 14px #ffffff; font-weight:700; }
+.shade { background:linear-gradient(180deg,#e9eff5dd 0%,#e9eff584 24%,transparent 44%,#e9eff522 70%,#e9eff59c 100%); }
+@media(max-width:700px) {
+  .welcome { min-height:calc(100svh - 104px); }
+  .photo-wall {
+    inset:124px 10px 48px;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:8px;
+    transform:none;
+    opacity:1;
+  }
+  .photo-column, .col-two, .col-three, .col-four { gap:8px; transform:none; }
+  .col-four { display:none; }
+  .photo-column img { height:clamp(145px,24svh,205px); border-width:4px; border-radius:16px; }
+  .welcome h1 { position:relative; z-index:1; margin-top:30px; }
+  .hero-action { position:absolute; z-index:1; bottom:64px; left:12px; right:12px; width:auto; margin:0; padding:0; }
+  .hero-action p { font-size:19px; max-width:280px; margin-bottom:16px; text-shadow:0 2px 5px #fff,0 0 18px #fff; }
+  .welcome footer { position:absolute;bottom:0; }
+}
