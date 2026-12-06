@@ -1,6 +1,7 @@
 'use strict';
 let walkingData, walkingRequest, walkMap, liveDot, accuracyCircle, destinationDot, routeLine;
 let dockingRoute=false, routeResizeObserver;
+const nearbyMarkers=new Map();
 let sessionNumber=0, watchId=null, staleTimer=null, follow=true, fix=null;
 let walkingPlaces=[], routeTree=null, startDot=null, routeViewKey=null;
 
@@ -25,6 +26,33 @@ function planRoute(points,options){
   return L.polyline(points.map(planPoint),options);
 }
 function routeZoom(){return Math.min(walkMap.getMinZoom()+2,walkMap.getMaxZoom());}
+function showNearbyNames(){
+  if(!walkMap)return;
+  const occupied=[];
+  const viewport=walkMap.getContainer().getBoundingClientRect();
+  const intersects=(a,b)=>a.left<b.right+5&&a.right>b.left-5&&a.top<b.bottom+5&&a.bottom>b.top-5;
+  if(destinationDot?.getTooltip()?.isOpen()){
+    const box=destinationDot.getTooltip().getElement()?.getBoundingClientRect();
+    if(box)occupied.push(box);
+  }
+  const center=walkMap.getSize().divideBy(2);
+  const markers=[...nearbyMarkers.entries()].map(([id,marker])=>({
+    id,marker,point:walkMap.latLngToContainerPoint(marker.getLatLng())
+  })).sort((a,b)=>a.point.distanceTo(center)-b.point.distanceTo(center));
+  for(const {marker} of markers)marker.closeTooltip();
+  for(const {id,marker,point} of markers){
+    if(id===$('walk-to').value&&destinationDot)continue;
+    if(point.x<12||point.y<12||point.x>viewport.width-12||point.y>viewport.height-12)continue;
+    for(const direction of ['right','left','top','bottom']){
+      marker.getTooltip().options.direction=direction;
+      marker.openTooltip();
+      const box=marker.getTooltip().getElement().getBoundingClientRect();
+      const fits=box.left>=viewport.left+8&&box.right<=viewport.right-8&&box.top>=viewport.top+8&&box.bottom<=viewport.bottom-8;
+      if(fits&&!occupied.some(other=>intersects(box,other))){occupied.push(box);break;}
+      marker.closeTooltip();
+    }
+  }
+}
 function walkingStatus(instruction, detail='') {
   $('view-route').disabled=!routeLine;
   $('walk-step').textContent=instruction;
@@ -55,6 +83,7 @@ function closeWalking(){
   endWatch();
   routeResizeObserver?.disconnect();
   if(walkMap)walkMap.remove();
+  nearbyMarkers.clear();
   walkMap=null;destinationDot=null;routeTree=null;startDot=null;routeViewKey=null;
 }
 function isInside(point,ring){
@@ -196,10 +225,12 @@ function selectWalkTarget(){
   const id=$('walk-to').value, place=walkingPlaces.find(p=>p.id===id);
   const arrival=walkingData.arrivals[id];
   if(destinationDot)destinationDot.remove();
+  destinationDot=null;
   $('approach-note').textContent=place?(arrival?'Mapped approach: '+arrival.label:'No mapped pedestrian approach for this destination.'):'';
   routeViewKey=null;
   routeTree=arrival?shortestPaths(arrival.node):null;
   if(arrival)destinationDot=L.marker(planPoint(walkingData.nodes[arrival.node]),{icon:L.divIcon({className:'walk-target',iconSize:[15,15]}),title:arrival.label}).bindTooltip(esc(place?.name||arrival.label),{permanent:true,direction:'top'}).addTo(walkMap);
+  showNearbyNames();
   if($('walk-from').value){previewWalk();return;}
   if(arrival&&!fix)walkMap.setView(planPoint(walkingData.nodes[arrival.node]),routeZoom(),{animate:false});
   if(!fix&&place&&!arrival)walkingStatus('Campus route unavailable','No confirmed walking approach for this destination.');
@@ -309,10 +340,12 @@ async function openNavigation(id){
       L.polyline(road.plan.map(xy),{color:'#faf9e9',weight:3,interactive:false}).addTo(walkMap);
     }
     for(const place of data.places){
-      L.circleMarker(xy([place.x,place.y]),{radius:4,color:'#fff',weight:1,fillColor:'#356449',fillOpacity:1})
-        .bindTooltip(esc(shortNames[place.id]||place.name),{direction:'top'})
+      const marker=L.circleMarker(xy([place.x,place.y]),{radius:4,color:'#fff',weight:1,fillColor:'#356449',fillOpacity:1})
+        .bindTooltip(esc(shortNames[place.id]||place.name),{permanent:true,direction:'right',className:'place-label nearby-label',opacity:1})
         .on('click',()=>{$('walk-to').value=place.id;selectWalkTarget();}).addTo(walkMap);
+      nearbyMarkers.set(place.id,marker);
     }
+    walkMap.on('zoomend moveend resize',showNearbyNames);
     walkMap.on('dragstart',()=>{follow=false;$('recenter').hidden=!liveDot;});
     routeResizeObserver=new ResizeObserver(()=>{
       if(!walkMap)return;
@@ -320,6 +353,7 @@ async function openNavigation(id){
       const size=walkMap.getSize();
       walkMap.setMinZoom(Math.log2(Math.min(size.x/data.width,size.y/data.height)));
       if(routeLine)walkMap.fitBounds(routeLine.getBounds(),{padding:[35,35],maxZoom:routeZoom(),animate:false});
+      showNearbyNames();
     });
     routeResizeObserver.observe($('walk-map'));
     selectWalkTarget();trackPosition();
