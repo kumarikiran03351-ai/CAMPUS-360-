@@ -128,3 +128,17 @@ html:has(.welcome) { background:var(--clay-bg); }
   .hero-action p { font-size:19px; max-width:280px; margin-bottom:16px; text-shadow:0 2px 5px #fff,0 0 18px #fff; }
   .welcome footer { position:absolute;bottom:0; }
 }
+/* Individual photo tilt keeps the collage lively while copy stays level. */
+.photo-wall { transform:none; }
+.photo-column img { transform-origin:center; transition:transform .25s ease; }
+.photo-column img:nth-child(3n+1) { transform:rotate(-4deg); }
+.photo-column img:nth-child(3n+2) { transform:rotate(3deg); }
+.photo-column img:nth-child(3n) { transform:rotate(-2deg); }
+.col-two img:nth-child(3n+1), .col-four img:nth-child(3n) { transform:rotate(4deg); }
+.col-three img:nth-child(3n+2) { transform:rotate(-4deg); }
+@media(max-width:700px) {
+  .photo-wall { gap:11px; inset:124px 9px 48px; }
+  .photo-column { gap:12px; }
+  .photo-column img { border-width:4px; }
+}
+@media(prefers-reduced-motion:reduce){.photo-column img{transition:none}}
