@@ -559,7 +559,8 @@
       "y": 502,
       "planNumber": 78,
       "aliases": [
-        "Olympic Size Pool"
+        "Olympic Size Pool",
+        "CSJMU University Swimming Pool"
       ],
       "source": "Green Audit Report, p. 21; CSJMU campus reference and university fibre-network plates, pp. 29–30.",
       "polygon": [
@@ -617,7 +618,8 @@
       "y": 263,
       "planNumber": 77,
       "aliases": [
-        "Athletics track"
+        "Athletics track",
+        "Stadium CSJM University Kanpur"
       ],
       "source": "Green Audit Report, p. 21; CSJMU campus reference and university fibre-network plates, pp. 29–30.",
       "polygon": [
@@ -1857,7 +1859,8 @@
       "y": 681,
       "planNumber": 44,
       "aliases": [
-        "Fine Art"
+        "Fine Art",
+        "Institute of Fine Arts"
       ],
       "source": "Green Audit Report, p. 21; CSJMU campus reference and university fibre-network plates, pp. 29–30.",
       "orthophotoPoint": [
@@ -1873,7 +1876,8 @@
       "y": 838,
       "planNumber": 46,
       "aliases": [
-        "Guest House"
+        "Guest House",
+        "International Centre"
       ],
       "source": "Green Audit Report, p. 21; CSJMU campus reference and university fibre-network plates, pp. 29–30.",
       "orthophotoPoint": [
@@ -1937,7 +1941,8 @@
       "y": 545,
       "planNumber": 79,
       "aliases": [
-        "Chhatra Sahayata Kendra"
+        "Chhatra Sahayata Kendra",
+        "Cell Chhatra Sahayata"
       ],
       "source": "Green Audit Report, p. 21; CSJMU campus reference and university fibre-network plates, pp. 29–30.",
       "polygon": [
@@ -2221,7 +2226,8 @@
       "aliases": [
         "Cafe",
         "Canteen",
-        "Cafetariea"
+        "Cafetariea",
+        "CSJMU Central Cafeteria"
       ],
       "source": "Name supplied by campus map editor. Numbered location from CSJMU Green Audit Report, p. 21.",
       "orthophotoPoint": [
@@ -2254,7 +2260,9 @@
       "y": 1198,
       "aliases": [
         "L1",
-        "L-1 Hall"
+        "L-1 Hall",
+        "Lecture Hall Complex",
+        "Lecture Hall"
       ],
       "source": "Name supplied by campus map editor. Numbered location from CSJMU Green Audit Report, p. 21.",
       "orthophotoPoint": [
@@ -2331,7 +2339,8 @@
       "x": 454,
       "y": 1379,
       "aliases": [
-        "Health Sciences"
+        "Health Sciences",
+        "University Hospital"
       ],
       "source": "Name supplied by campus map editor. Numbered location from CSJMU Green Audit Report, p. 21.",
       "orthophotoPoint": [
@@ -2386,6 +2395,80 @@
         "Police station opposite 6"
       ],
       "source": "Campus map editor’s green location mark, registered to the plan using adjacent buildings."
+    },
+    {
+      "id": "basketball-courts",
+      "name": "Basketball Courts",
+      "category": "Sports",
+      "x": 830,
+      "y": 329,
+      "aliases": [],
+      "source": "Campus location named in user-supplied annotated map screenshots, December 2026; position matched to the numbered CSJMU campus plan.",
+      "locationNote": "Courts south of the University Stadium; walking approach not yet mapped"
+    },
+    {
+      "id": "helipad",
+      "name": "CSJMU University Helipad",
+      "category": "Facilities",
+      "x": 498,
+      "y": 123,
+      "aliases": [],
+      "source": "Campus location named in user-supplied annotated map screenshots, December 2026; position matched to the numbered CSJMU campus plan.",
+      "locationNote": "Circular helipad area west of the stadium; walking approach not yet mapped"
+    },
+    {
+      "id": "business-school",
+      "name": "School of Business Management",
+      "category": "Academics",
+      "x": 421,
+      "y": 865,
+      "aliases": [],
+      "source": "Campus location named in user-supplied annotated map screenshots, December 2026; position matched to the numbered CSJMU campus plan.",
+      "locationNote": "Site plan 37; walking approach not yet mapped",
+      "planNumber": 37
+    },
+    {
+      "id": "engineering-institute",
+      "name": "University Institute of Engineering and Technology",
+      "category": "Academics",
+      "x": 500,
+      "y": 855,
+      "aliases": [
+        "UIET"
+      ],
+      "source": "Campus location named in user-supplied annotated map screenshots, December 2026; position matched to the numbered CSJMU campus plan.",
+      "locationNote": "Site plan 35; walking approach not yet mapped",
+      "planNumber": 35
+    },
+    {
+      "id": "main-gate",
+      "name": "Main Gate",
+      "category": "Facilities",
+      "x": 800.98,
+      "y": 1642.34,
+      "aliases": [],
+      "source": "Campus location named in user-supplied annotated map screenshots, December 2026; position matched to the numbered CSJMU campus plan.",
+      "locationNote": "Campus road just inside Main Gate"
+    },
+    {
+      "id": "senate-hall",
+      "name": "Senanayak Tatia Tope Senate Hall",
+      "category": "Administration",
+      "x": 653.36,
+      "y": 1561.95,
+      "aliases": [],
+      "source": "Campus location named in user-supplied annotated map screenshots, December 2026; position matched to the numbered CSJMU campus plan.",
+      "locationNote": "Mapped exterior steps near the Senate Hall entrance"
+    },
+    {
+      "id": "vatika",
+      "name": "Chhatrapati Shahu Ji Maharaj Vatika",
+      "category": "Facilities",
+      "x": 755.58,
+      "y": 1630.52,
+      "aliases": [],
+      "source": "Campus location named in user-supplied annotated map screenshots, December 2026; position matched to the numbered CSJMU campus plan.",
+      "locationNote": "Mapped south gate of the campus vatika"
     }
   ],
   "orthophoto": {
