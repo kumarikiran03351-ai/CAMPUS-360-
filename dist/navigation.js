@@ -29,6 +29,13 @@ function routeZoom(){return Math.min(walkMap.getMinZoom()+2,walkMap.getMaxZoom()
 function showNearbyNames(){
   if(!walkMap)return;
   const occupied=[];
+  const placeById=new Map(data.places.map(place=>[place.id,place]));
+  for(const [id,marker] of nearbyMarkers){
+    const place=placeById.get(id);
+    const visible=id===$('walk-to').value || walkMap.getZoom()>=walkMap.getMinZoom()+(place?.minZoomOffset||0)-.01;
+    if(visible&&!walkMap.hasLayer(marker))marker.addTo(walkMap);
+    else if(!visible&&walkMap.hasLayer(marker))marker.remove();
+  }
   const viewport=walkMap.getContainer().getBoundingClientRect();
   const intersects=(a,b)=>a.left<b.right+5&&a.right>b.left-5&&a.top<b.bottom+5&&a.bottom>b.top-5;
   if(destinationDot?.getTooltip()?.isOpen()){
@@ -36,7 +43,7 @@ function showNearbyNames(){
     if(box)occupied.push(box);
   }
   const center=walkMap.getSize().divideBy(2);
-  const markers=[...nearbyMarkers.entries()].map(([id,marker])=>({
+  const markers=[...nearbyMarkers.entries()].filter(([,marker])=>walkMap.hasLayer(marker)).map(([id,marker])=>({
     id,marker,point:walkMap.latLngToContainerPoint(marker.getLatLng())
   })).sort((a,b)=>a.point.distanceTo(center)-b.point.distanceTo(center));
   for(const {marker} of markers)marker.closeTooltip();
@@ -342,7 +349,8 @@ async function openNavigation(id){
     for(const place of data.places){
       const marker=L.circleMarker(xy([place.x,place.y]),{radius:4,color:'#fff',weight:1,fillColor:'#356449',fillOpacity:1})
         .bindTooltip(esc(shortNames[place.id]||place.name),{permanent:true,direction:'right',className:'place-label nearby-label',opacity:1})
-        .on('click',()=>{$('walk-to').value=place.id;selectWalkTarget();}).addTo(walkMap);
+        .on('click',()=>{$('walk-to').value=place.id;selectWalkTarget();});
+      if(!place.minZoomOffset)marker.addTo(walkMap);
       nearbyMarkers.set(place.id,marker);
     }
     walkMap.on('zoomend moveend resize',showNearbyNames);

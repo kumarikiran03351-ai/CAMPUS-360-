@@ -8,7 +8,7 @@ const groups = {
   Facilities: ['landmark','#a7683d','#f6eadd'], Sports: ['trophy','#387e85','#e1eeee'],
   Residences: ['bed-double','#81649a','#eee9f3'], Administration: ['building-2','#506e94','#e5ebf4']
 };
-const symbols = {library:'book-open',auditorium:'theater',pool:'waves',stadium:'trophy',pharmacy:'pill','fine-art':'palette',bioscience:'microscope',multipurpose:'landmark','guest-house':'house'};
+const symbols = {library:'book-open',auditorium:'theater',pool:'waves',stadium:'trophy',pharmacy:'pill','fine-art':'palette',bioscience:'microscope',multipurpose:'landmark','guest-house':'house','sbi-bank':'landmark','bank-of-baroda':'landmark','union-bank':'landmark','campus-post-office':'mail','girls-hostel':'bed-double'};
 const shortNames = {library:'Central Library',auditorium:'University Auditorium',pool:'Swimming Pool',bioscience:'Bioscience & Biotechnology',stadium:'University Stadium'};
 const styleFor = group => '--ink:'+groups[group][1]+';--pale:'+groups[group][2];
 let data, map, base, bounds, layer, category='All', savedOnly=false, selected=null, outline, timer;
@@ -72,10 +72,19 @@ function renderDirectory() {
   $('list-title').textContent=recentOnly?'Recently viewed':savedOnly?'Saved places':'Campus places'; $('count').textContent=places.length+' '+(places.length===1?'place':'places');
   $('places').innerHTML=places.map(p=>'<button class="row '+(selected?.id===p.id?'selected':'')+'" data-id="'+p.id+'"><span class="cat-icon" style="'+styleFor(p.category)+'">'+icon(symbols[p.id]||groups[p.category][0])+'</span><span><strong>'+esc(shortNames[p.id]||p.name)+'</strong><small>'+esc(p.category)+'</small></span>'+icon('chevron-right')+'</button>').join('') || '<p class="empty">'+(recentOnly&&!recent.length?'Places you open on this device will appear here.':savedOnly&&!bookmarks.size?'Save a campus place to find it here.':'No matching campus places. Try another name or category.')+'</p>';
   $('saved-count').textContent=bookmarks.size;
-  for (const [id,marker] of pins) {
-    if (places.some(p=>p.id===id && (layer==='plan'||p.orthophotoPoint))) marker.addTo(map); else marker.remove();
+  syncPins(places);
+}
+function syncPins(places=filtered()) {
+  const shown=new Set(places.map(p=>p.id));
+  for (const p of data.places) {
+    const marker=pins.get(p.id);
+    const visible=shown.has(p.id) && (layer==='plan'||p.orthophotoPoint) &&
+      (selected?.id===p.id || map.getZoom()>=map.getMinZoom()+(p.minZoomOffset||0)-.01);
+    if(visible && !map.hasLayer(marker))marker.addTo(map);
+    else if(!visible && map.hasLayer(marker))marker.remove();
   }
-  drawIcons(); layoutLabels();
+  layoutLabels();
+  drawIcons();
 }
 function layoutLabels() {
   if (!map) return;
@@ -160,7 +169,7 @@ function selectPlace(p) {
   if(layer==='aerial'&&!p.orthophotoPoint)setLayer('plan');
   clearSelection();selected=p;remember(p.id);
   if(layer==='plan'&&p.polygon)outline=L.polygon(p.polygon.map(xy),{color:'#26573c',weight:3,fillColor:'#b9d672',fillOpacity:.55,interactive:false}).addTo(map);
-  map.setView(pins.get(p.id).getLatLng(),Math.max(map.getZoom(),map.getMinZoom()+1.5),{animate:false});
+  map.setView(pins.get(p.id).getLatLng(),Math.max(map.getZoom(),map.getMinZoom()+Math.max(1.5,(p.minZoomOffset||0)+.5)),{animate:false});
   renderDirectory();pins.get(p.id).getElement()?.querySelector('.pin').classList.add('pin-selected');showDetail();
 }
 function updateZoom(){ $('zoom-out').disabled=map.getZoom()<=map.getMinZoom()+.01; $('zoom-in').disabled=map.getZoom()>=map.getMaxZoom()-.01;}
@@ -221,7 +230,7 @@ async function init(){
     marker.bindTooltip(esc(shortNames[p.id]||p.name),{permanent:true,className:'place-label',direction:'right',opacity:1}).on('click',()=>selectPlace(p));
     pins.set(p.id,marker);
   }
-  setLayer('plan');map.on('zoomend moveend',()=>{layoutLabels();updateZoom()});map.on('resize',()=>{zoomLimits(false);map.setView(map.getCenter(),Math.max(map.getZoom(),map.getMinZoom()));});
+  setLayer('plan');map.on('zoomend',()=>{syncPins();updateZoom()});map.on('moveend',layoutLabels);map.on('resize',()=>{zoomLimits(false);map.setView(map.getCenter(),Math.max(map.getZoom(),map.getMinZoom()));});
   $('plan').onclick=()=>setLayer('plan');$('aerial').onclick=()=>setLayer('aerial');$('fit').onclick=()=>zoomLimits();$('zoom-in').onclick=()=>map.zoomIn();$('zoom-out').onclick=()=>map.zoomOut();
   $('places').onclick=e=>{const id=e.target.closest('[data-id]')?.dataset.id;if(id)selectPlace(data.places.find(p=>p.id===id));};
   $('filters').onclick=e=>{const group=e.target.closest('[data-group]')?.dataset.group;if(group){category=group;clearSelection();renderDirectory();}};

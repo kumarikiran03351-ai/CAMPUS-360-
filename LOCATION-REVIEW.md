@@ -18,3 +18,7 @@ These are kept here for follow-up with the numbered map or on-site confirmation.
 ## Routing rule
 
 The walking graph is sourced from OpenStreetMap paths already registered to the official campus plan. Disconnected fragments are excluded. A place is routable only with a mapped approach in the connected component. Otherwise the interface reports that the campus route is unavailable.
+
+## User-marked numbered and service locations, 8 December 2026
+
+The marked screenshot identifies Academic Center (10), Pandit Deendayal Shodh Kendra (9), Department of Education (6), Journalism Department (7), SBI Bank (red mark), Bank of Baroda / Union Bank / Post Office (green block), and a Girls Hostel cluster (black mark around 60–61). These pins are now on the campus plan. The three green-block services share a building area; their exact rooms have not been confirmed. Their pins and labels appear only after zooming in so the default campus view stays readable. No walking approaches were invented for these new places.

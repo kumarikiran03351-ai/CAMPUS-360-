@@ -2469,6 +2469,121 @@
       "aliases": [],
       "source": "Campus location named in user-supplied annotated map screenshots, December 2026; position matched to the numbered CSJMU campus plan.",
       "locationNote": "Mapped south gate of the campus vatika"
+    },
+    {
+      "id": "academic-center",
+      "name": "Academic Center",
+      "category": "Academics",
+      "x": 690,
+      "y": 1392,
+      "aliases": [
+        "Academic Centre"
+      ],
+      "source": "User-annotated CSJMU campus plan screenshot, 8 December 2026; image coordinates aligned with numbered campus-plan landmarks 6, 7, 9 and 10.",
+      "locationNote": "Building 10 on the official campus plan; walking approach not yet mapped",
+      "minZoomOffset": 1.5,
+      "planNumber": 10
+    },
+    {
+      "id": "deendayal-shodh-kendra",
+      "name": "Pandit Deendayal Shodh Kendra",
+      "category": "Academics",
+      "x": 529,
+      "y": 1490,
+      "aliases": [
+        "Deendayal Research Centre"
+      ],
+      "source": "User-annotated CSJMU campus plan screenshot, 8 December 2026; image coordinates aligned with numbered campus-plan landmarks 6, 7, 9 and 10.",
+      "locationNote": "Building 9 on the official campus plan; walking approach not yet mapped",
+      "minZoomOffset": 1.5,
+      "planNumber": 9
+    },
+    {
+      "id": "education-department",
+      "name": "Department of Education",
+      "category": "Academics",
+      "x": 539,
+      "y": 1605,
+      "aliases": [],
+      "source": "User-annotated CSJMU campus plan screenshot, 8 December 2026; image coordinates aligned with numbered campus-plan landmarks 6, 7, 9 and 10.",
+      "locationNote": "Building 6 on the official campus plan; walking approach not yet mapped",
+      "minZoomOffset": 1.5,
+      "planNumber": 6
+    },
+    {
+      "id": "journalism-department",
+      "name": "Journalism Department",
+      "category": "Academics",
+      "x": 490,
+      "y": 1590,
+      "aliases": [
+        "Department of Journalism"
+      ],
+      "source": "User-annotated CSJMU campus plan screenshot, 8 December 2026; image coordinates aligned with numbered campus-plan landmarks 6, 7, 9 and 10.",
+      "locationNote": "Building 7 on the official campus plan; walking approach not yet mapped",
+      "minZoomOffset": 1.5,
+      "planNumber": 7
+    },
+    {
+      "id": "sbi-bank",
+      "name": "SBI Bank",
+      "category": "Facilities",
+      "x": 659,
+      "y": 1592,
+      "aliases": [
+        "State Bank of India"
+      ],
+      "source": "User-annotated CSJMU campus plan screenshot, 8 December 2026; image coordinates aligned with numbered campus-plan landmarks 6, 7, 9 and 10.",
+      "locationNote": "Red-marked bank location near the Administrative Building; walking approach not yet mapped",
+      "minZoomOffset": 1.5
+    },
+    {
+      "id": "bank-of-baroda",
+      "name": "Bank of Baroda",
+      "category": "Facilities",
+      "x": 829,
+      "y": 1663,
+      "aliases": [],
+      "source": "User-annotated CSJMU campus plan screenshot, 8 December 2026; image coordinates aligned with numbered campus-plan landmarks 6, 7, 9 and 10.",
+      "locationNote": "Green-marked campus service block near plan 3; exact room to confirm; walking approach not yet mapped",
+      "minZoomOffset": 1.5
+    },
+    {
+      "id": "union-bank",
+      "name": "Union Bank",
+      "category": "Facilities",
+      "x": 846,
+      "y": 1670,
+      "aliases": [],
+      "source": "User-annotated CSJMU campus plan screenshot, 8 December 2026; image coordinates aligned with numbered campus-plan landmarks 6, 7, 9 and 10.",
+      "locationNote": "Green-marked campus service block near plan 3; exact room to confirm; walking approach not yet mapped",
+      "minZoomOffset": 1.5
+    },
+    {
+      "id": "campus-post-office",
+      "name": "Post Office",
+      "category": "Facilities",
+      "x": 863,
+      "y": 1677,
+      "aliases": [
+        "Campus Post Office"
+      ],
+      "source": "User-annotated CSJMU campus plan screenshot, 8 December 2026; image coordinates aligned with numbered campus-plan landmarks 6, 7, 9 and 10.",
+      "locationNote": "Green-marked campus service block near plan 3; exact room to confirm; walking approach not yet mapped",
+      "minZoomOffset": 1.5
+    },
+    {
+      "id": "girls-hostel",
+      "name": "Girls Hostel",
+      "category": "Residences",
+      "x": 873,
+      "y": 1235,
+      "aliases": [
+        "Girls Hostels"
+      ],
+      "source": "User-annotated CSJMU campus plan screenshot, 8 December 2026; image coordinates aligned with numbered campus-plan landmarks 6, 7, 9 and 10.",
+      "locationNote": "User-marked hostel cluster around plan buildings 60 and 61; walking approach not yet mapped",
+      "minZoomOffset": 1.5
     }
   ],
   "orthophoto": {
