@@ -3,6 +3,7 @@ let signup=false;
 function render(session){
   form.hidden=toggle.hidden=Boolean(session);
   logout.hidden=!session;
+  document.querySelector('#verify-help').hidden=Boolean(session);
   heading.textContent=session?'Your account':signup?'Create account':'Login';
   document.querySelector('#intro').textContent=session?session.user.email:'Save your campus places and find them on any device.';
   form.querySelector('button').textContent=signup?'Create account':'Login';
@@ -23,4 +24,28 @@ form.onsubmit=async event=>{
     else statusLine.textContent='Check your email to confirm your account, then return here to log in.';
   }catch(error){statusLine.textContent=error.message}
   finally{submit.disabled=toggle.disabled=false}
+};
+
+const callbackURL='https://campus-360-csjmu.vercel.app/login.html';
+document.querySelector('#resend').onclick=async event=>{
+  if(!form.elements.email.reportValidity())return;
+  const button=event.currentTarget;
+  button.disabled=true;
+  try{
+    const {error}=await campusAccount.auth.resend({type:'signup',email:form.elements.email.value.trim(),options:{emailRedirectTo:callbackURL}});
+    statusLine.textContent=error?error.message:'Check your inbox for the latest confirmation link.';
+  }finally{button.disabled=false}
+};
+document.querySelector('#verify-link').onclick=async event=>{
+  const button=event.currentTarget,field=document.querySelector('#confirmation-link');
+  button.disabled=true;
+  try{
+    const url=new URL(field.value.trim());
+    if(url.origin!=='https://fvnaobnbikbtekuempre.supabase.co'||url.pathname!=='/auth/v1/verify'||url.searchParams.get('type')!=='signup'||!url.searchParams.get('token'))throw Error('Copy the original Confirm email link from the Campus 360 message.');
+    const {error}=await campusAccount.auth.verifyOtp({type:'signup',token_hash:url.searchParams.get('token')});
+    if(error)throw error;
+    field.value='';
+    location.replace('map.html');
+  }catch(error){statusLine.textContent=error.code==='otp_expired'?'Link already used or expired. Try logging in or request a fresh link.':error.message}
+  finally{field.value='';button.disabled=false}
 };
