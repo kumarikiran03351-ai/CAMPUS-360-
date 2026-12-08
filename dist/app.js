@@ -140,14 +140,6 @@ function setLayer(next) {
       L.polyline(geometry,{weight,color,interactive:false,pane:'mappedRoad'}).addTo(editorRoadLayer);
     }
   }
-  if(next==='plan'){
-    for(const link of data.walkingLinks||[]){
-      L.polyline(link.plan.map(point),{color:'#168d61',weight:4,dashArray:'7 5',interactive:false,pane:'mappedRoad'}).addTo(editorRoadLayer);
-    }
-    for(const closed of data.closedRoads||[]){
-      L.polyline(closed.plan.map(point),{color:'#d92e36',weight:6,lineCap:'round',interactive:false,pane:'mappedRoad'}).addTo(editorRoadLayer);
-    }
-  }
   for(const p of data.places){
     if(next==='aerial'&&!p.orthophotoPoint)continue;
     const pos=next==='plan'?xy([p.x,p.y]):[datum.height-p.orthophotoPoint[1],p.orthophotoPoint[0]];
@@ -180,6 +172,27 @@ function selectPlace(p) {
   map.setView(pins.get(p.id).getLatLng(),Math.max(map.getZoom(),map.getMinZoom()+Math.max(1.5,(p.minZoomOffset||0)+.5)),{animate:false});
   renderDirectory();pins.get(p.id).getElement()?.querySelector('.pin').classList.add('pin-selected');showDetail();
 }
+const mapFrame=document.querySelector('.map-frame');
+function syncFullscreen(){
+  const active=Boolean(document.fullscreenElement || mapFrame.classList.contains('expanded-map'));
+  $('fit').setAttribute('aria-pressed',String(active));
+  $('fit').setAttribute('aria-label',active?'Exit fullscreen':'Enter fullscreen');
+  $('fit').title=$('fit').getAttribute('aria-label');
+  requestAnimationFrame(()=>map.invalidateSize());
+}
+async function toggleFullscreen(){
+  if(document.fullscreenElement) await document.exitFullscreen();
+  else if(mapFrame.classList.contains('expanded-map')) mapFrame.classList.remove('expanded-map');
+  else {
+    try { await mapFrame.requestFullscreen(); }
+    catch { mapFrame.classList.add('expanded-map'); }
+  }
+  syncFullscreen();
+}
+document.addEventListener('fullscreenchange',syncFullscreen);
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape' && mapFrame.classList.contains('expanded-map'))toggleFullscreen();
+});
 function updateZoom(){ $('zoom-out').disabled=map.getZoom()<=map.getMinZoom()+.01; $('zoom-in').disabled=map.getZoom()>=map.getMaxZoom()-.01;}
 function initDirectoryScrollbar(){
   const directory=$('campus-directory'), track=$('directory-scrollbar'), thumb=track.querySelector('.directory-scrollbar-thumb');
@@ -239,7 +252,7 @@ async function init(){
     pins.set(p.id,marker);
   }
   setLayer('plan');map.on('zoomend',()=>{syncPins();updateZoom()});map.on('moveend',layoutLabels);map.on('resize',()=>{zoomLimits(false);map.setView(map.getCenter(),Math.max(map.getZoom(),map.getMinZoom()));});
-  $('plan').onclick=()=>setLayer('plan');$('aerial').onclick=()=>setLayer('aerial');$('fit').onclick=()=>zoomLimits();$('zoom-in').onclick=()=>map.zoomIn();$('zoom-out').onclick=()=>map.zoomOut();
+  $('plan').onclick=()=>setLayer('plan');$('aerial').onclick=()=>setLayer('aerial');$('fit').onclick=toggleFullscreen;$('zoom-in').onclick=()=>map.zoomIn();$('zoom-out').onclick=()=>map.zoomOut();
   $('places').onclick=e=>{const id=e.target.closest('[data-id]')?.dataset.id;if(id)selectPlace(data.places.find(p=>p.id===id));};
   $('filters').onclick=e=>{const group=e.target.closest('[data-group]')?.dataset.group;if(group){category=group;clearSelection();renderDirectory();}};
   $('query').oninput=()=>{clearSelection();renderDirectory();};

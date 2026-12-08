@@ -2405,17 +2405,18 @@
       "y": 329,
       "aliases": [],
       "source": "Campus location named in user-supplied annotated map screenshots, December 2026; position matched to the numbered CSJMU campus plan.",
-      "locationNote": "Courts south of the University Stadium; walking approach not yet mapped"
+      "locationNote": "Courts south of the University Stadium"
     },
     {
       "id": "helipad",
       "name": "CSJMU University Helipad",
       "category": "Facilities",
-      "x": 498,
-      "y": 123,
+      "x": 697,
+      "y": 346,
       "aliases": [],
-      "source": "Campus location named in user-supplied annotated map screenshots, December 2026; position matched to the numbered CSJMU campus plan.",
-      "locationNote": "Circular helipad area west of the stadium; walking approach not yet mapped"
+      "source": "User campus plan correction",
+      "locationNote": "Campus plan 76",
+      "planNumber": 76
     },
     {
       "id": "business-school",
@@ -2425,7 +2426,7 @@
       "y": 865,
       "aliases": [],
       "source": "Campus location named in user-supplied annotated map screenshots, December 2026; position matched to the numbered CSJMU campus plan.",
-      "locationNote": "Site plan 37; walking approach not yet mapped",
+      "locationNote": "Site plan 37",
       "planNumber": 37
     },
     {
@@ -2438,7 +2439,7 @@
         "UIET"
       ],
       "source": "Campus location named in user-supplied annotated map screenshots, December 2026; position matched to the numbered CSJMU campus plan.",
-      "locationNote": "Site plan 35; walking approach not yet mapped",
+      "locationNote": "Site plan 35",
       "planNumber": 35
     },
     {
@@ -2481,7 +2482,7 @@
         "Academic Centre"
       ],
       "source": "User-annotated CSJMU campus plan screenshot, 8 December 2026; image coordinates aligned with numbered campus-plan landmarks 6, 7, 9 and 10.",
-      "locationNote": "Building 10 on the official campus plan; walking approach not yet mapped",
+      "locationNote": "Building 10 on the official campus plan",
       "minZoomOffset": 1.5,
       "planNumber": 10
     },
@@ -2495,7 +2496,7 @@
         "Deendayal Research Centre"
       ],
       "source": "User-annotated CSJMU campus plan screenshot, 8 December 2026; image coordinates aligned with numbered campus-plan landmarks 6, 7, 9 and 10.",
-      "locationNote": "Building 9 on the official campus plan; walking approach not yet mapped",
+      "locationNote": "Building 9 on the official campus plan",
       "minZoomOffset": 1.5,
       "planNumber": 9
     },
@@ -2507,7 +2508,7 @@
       "y": 1605,
       "aliases": [],
       "source": "User-annotated CSJMU campus plan screenshot, 8 December 2026; image coordinates aligned with numbered campus-plan landmarks 6, 7, 9 and 10.",
-      "locationNote": "Building 6 on the official campus plan; walking approach not yet mapped",
+      "locationNote": "Building 6 on the official campus plan",
       "minZoomOffset": 1.5,
       "planNumber": 6
     },
@@ -2521,7 +2522,7 @@
         "Department of Journalism"
       ],
       "source": "User-annotated CSJMU campus plan screenshot, 8 December 2026; image coordinates aligned with numbered campus-plan landmarks 6, 7, 9 and 10.",
-      "locationNote": "Building 7 on the official campus plan; walking approach not yet mapped",
+      "locationNote": "Building 7 on the official campus plan",
       "minZoomOffset": 1.5,
       "planNumber": 7
     },
@@ -2535,7 +2536,7 @@
         "State Bank of India"
       ],
       "source": "User-annotated CSJMU campus plan screenshot, 8 December 2026; image coordinates aligned with numbered campus-plan landmarks 6, 7, 9 and 10.",
-      "locationNote": "Red-marked bank location near the Administrative Building; walking approach not yet mapped",
+      "locationNote": "Red-marked bank location near the Administrative Building",
       "minZoomOffset": 1.5
     },
     {
@@ -2546,7 +2547,7 @@
       "y": 1663,
       "aliases": [],
       "source": "User-annotated CSJMU campus plan screenshot, 8 December 2026; image coordinates aligned with numbered campus-plan landmarks 6, 7, 9 and 10.",
-      "locationNote": "Green-marked campus service block near plan 3; exact room to confirm; walking approach not yet mapped",
+      "locationNote": "Green-marked campus service block near plan 3; exact room to confirm",
       "minZoomOffset": 1.5
     },
     {
@@ -2557,7 +2558,7 @@
       "y": 1670,
       "aliases": [],
       "source": "User-annotated CSJMU campus plan screenshot, 8 December 2026; image coordinates aligned with numbered campus-plan landmarks 6, 7, 9 and 10.",
-      "locationNote": "Green-marked campus service block near plan 3; exact room to confirm; walking approach not yet mapped",
+      "locationNote": "Green-marked campus service block near plan 3; exact room to confirm",
       "minZoomOffset": 1.5
     },
     {
@@ -2570,7 +2571,7 @@
         "Campus Post Office"
       ],
       "source": "User-annotated CSJMU campus plan screenshot, 8 December 2026; image coordinates aligned with numbered campus-plan landmarks 6, 7, 9 and 10.",
-      "locationNote": "Green-marked campus service block near plan 3; exact room to confirm; walking approach not yet mapped",
+      "locationNote": "Green-marked campus service block near plan 3; exact room to confirm",
       "minZoomOffset": 1.5
     },
     {
@@ -2583,7 +2584,7 @@
         "Girls Hostels"
       ],
       "source": "User-annotated CSJMU campus plan screenshot, 8 December 2026; image coordinates aligned with numbered campus-plan landmarks 6, 7, 9 and 10.",
-      "locationNote": "User-marked hostel cluster around plan buildings 60 and 61; walking approach not yet mapped",
+      "locationNote": "User-marked hostel cluster around plan buildings 60 and 61",
       "minZoomOffset": 1.5
     },
     {
@@ -2595,7 +2596,7 @@
       "planNumber": 26,
       "aliases": [],
       "source": "User-marked campus plan screenshot, 8 December 2026; building number matched to the official CSJMU numbered plan.",
-      "locationNote": "Building 26 on the CSJMU plan; walking approach not yet mapped",
+      "locationNote": "Building 26 on the CSJMU plan",
       "minZoomOffset": 1.0
     },
     {
@@ -2607,7 +2608,7 @@
       "planNumber": 28,
       "aliases": [],
       "source": "User-marked campus plan screenshot, 8 December 2026; building number matched to the official CSJMU numbered plan.",
-      "locationNote": "Building 28 on the CSJMU plan; walking approach not yet mapped",
+      "locationNote": "Building 28 on the CSJMU plan",
       "minZoomOffset": 1.0
     },
     {
@@ -2619,8 +2620,56 @@
       "planNumber": 29,
       "aliases": [],
       "source": "User-marked campus plan screenshot, 8 December 2026; building number matched to the official CSJMU numbered plan.",
-      "locationNote": "Building 29 on the CSJMU plan; walking approach not yet mapped",
+      "locationNote": "Building 29 on the CSJMU plan",
       "minZoomOffset": 1.0
+    },
+    {
+      "id": "bba",
+      "name": "BBA Department",
+      "planNumber": 36,
+      "x": 494,
+      "y": 918,
+      "category": "Academics",
+      "aliases": [],
+      "locationNote": "Campus plan 36",
+      "source": "User campus plan correction",
+      "minZoomOffset": 1
+    },
+    {
+      "id": "amrit-sarowar",
+      "name": "Amrit Sarowar",
+      "planNumber": 80,
+      "x": 850,
+      "y": 665,
+      "category": "Facilities",
+      "aliases": [],
+      "locationNote": "Campus plan 80",
+      "source": "User campus plan correction",
+      "minZoomOffset": 1
+    },
+    {
+      "id": "open-gym",
+      "name": "Open Gym",
+      "planNumber": 52,
+      "x": 832,
+      "y": 1135,
+      "category": "Sports",
+      "aliases": [],
+      "locationNote": "Campus plan 52",
+      "source": "User campus plan correction",
+      "minZoomOffset": 1
+    },
+    {
+      "id": "gym",
+      "name": "Gym",
+      "planNumber": null,
+      "x": 905,
+      "y": 535,
+      "category": "Sports",
+      "aliases": [],
+      "locationNote": "Behind the swimming pool · approximate position",
+      "source": "User campus plan correction",
+      "minZoomOffset": 1
     }
   ],
   "orthophoto": {

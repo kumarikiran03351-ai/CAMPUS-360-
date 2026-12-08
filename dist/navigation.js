@@ -187,7 +187,7 @@ function updateWalk(){
   if(!path){walkingStatus('No connected walking route here','Guidance resumes on a mapped path connected to the destination.');return;}
   const length=path.slice(1).reduce((s,p,i)=>s+meters(path[i],p),0);
   if(length<=10&&accuracy<=12&&meters(point,walkingData.nodes[arrival.node])<=14){
-    walkingStatus('You have reached the mapped approach',arrival.label);return;
+    walkingStatus(arrival.nearbyOnly?'You have reached the nearby path':'You have reached the mapped approach',arrival.label);return;
   }
   routeLine=planRoute(path,{color:'#176fc2',opacity:.95,weight:6,interactive:false}).addTo(walkMap);
   fitRoute('live-'+$('walk-to').value);
@@ -233,7 +233,7 @@ function selectWalkTarget(){
   const arrival=walkingData.arrivals[id];
   if(destinationDot)destinationDot.remove();
   destinationDot=null;
-  $('approach-note').textContent=place?(arrival?'Mapped approach: '+arrival.label:'No mapped pedestrian approach for this destination.'):'';
+  $('approach-note').textContent=place?(arrival?(arrival.nearbyOnly?'Route ends on the nearby path: ':'Mapped approach: ')+arrival.label:'No mapped pedestrian approach for this destination.'):'';
   routeViewKey=null;
   routeTree=arrival?shortestPaths(arrival.node):null;
   if(arrival)destinationDot=L.marker(planPoint(walkingData.nodes[arrival.node]),{icon:L.divIcon({className:'walk-target',iconSize:[15,15]}),title:arrival.label}).bindTooltip(esc(place?.name||arrival.label),{permanent:true,direction:'top'}).addTo(walkMap);
@@ -315,6 +315,7 @@ async function openNavigation(id){
     }
     return;
   }
+  if(document.fullscreenElement)document.fullscreenElement.append(dialog);
   dialog.showModal();
   const attempt=++sessionNumber;
   $('walk-from').disabled=true;$('standalone-walk').hidden=true;
@@ -333,7 +334,7 @@ async function openNavigation(id){
     }
     $('walk-to').replaceChildren(new Option('Choose a place',''),supported,other);
     $('walk-to').value=id;$('walk-to').disabled=false;
-    $('walk-from').replaceChildren(new Option('My live location',''),...walkingPlaces.filter(p=>walkingData.arrivals[p.id]).map(p=>new Option(p.name,p.id)));
+    $('walk-from').replaceChildren(new Option('My live location',''),...walkingPlaces.filter(p=>walkingData.arrivals[p.id]).map(p=>new Option(p.name+(walkingData.arrivals[p.id]?.nearbyOnly?' (nearby path)':''),p.id)));
     $('walk-from').disabled=false;$('walk-from').value='';
     const extent=L.latLngBounds([0,0],[data.height,data.width]);
     walkMap=L.map('walk-map',{crs:L.CRS.Simple,maxBounds:extent.pad(.06),maxBoundsViscosity:1,zoomSnap:0,zoomDelta:.5,zoomAnimation:false,attributionControl:true});
@@ -345,12 +346,6 @@ async function openNavigation(id){
     for(const road of data.editorRoads||[]){
       L.polyline(road.plan.map(xy),{color:'#83947c',weight:5,interactive:false}).addTo(walkMap);
       L.polyline(road.plan.map(xy),{color:'#faf9e9',weight:3,interactive:false}).addTo(walkMap);
-    }
-    for(const link of data.walkingLinks||[]){
-      L.polyline(link.plan.map(xy),{color:'#168d61',weight:4,dashArray:'7 5',interactive:false}).addTo(walkMap);
-    }
-    for(const closed of data.closedRoads||[]){
-      L.polyline(closed.plan.map(xy),{color:'#d92e36',weight:6,lineCap:'round',interactive:false}).addTo(walkMap);
     }
     for(const place of data.places){
       const marker=L.circleMarker(xy([place.x,place.y]),{radius:4,color:'#fff',weight:1,fillColor:'#356449',fillOpacity:1})
