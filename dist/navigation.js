@@ -346,6 +346,12 @@ async function openNavigation(id){
       L.polyline(road.plan.map(xy),{color:'#83947c',weight:5,interactive:false}).addTo(walkMap);
       L.polyline(road.plan.map(xy),{color:'#faf9e9',weight:3,interactive:false}).addTo(walkMap);
     }
+    for(const link of data.walkingLinks||[]){
+      L.polyline(link.plan.map(xy),{color:'#168d61',weight:4,dashArray:'7 5',interactive:false}).addTo(walkMap);
+    }
+    for(const closed of data.closedRoads||[]){
+      L.polyline(closed.plan.map(xy),{color:'#d92e36',weight:6,lineCap:'round',interactive:false}).addTo(walkMap);
+    }
     for(const place of data.places){
       const marker=L.circleMarker(xy([place.x,place.y]),{radius:4,color:'#fff',weight:1,fillColor:'#356449',fillOpacity:1})
         .bindTooltip(esc(shortNames[place.id]||place.name),{permanent:true,direction:'right',className:'place-label nearby-label',opacity:1})

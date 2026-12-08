@@ -140,6 +140,14 @@ function setLayer(next) {
       L.polyline(geometry,{weight,color,interactive:false,pane:'mappedRoad'}).addTo(editorRoadLayer);
     }
   }
+  if(next==='plan'){
+    for(const link of data.walkingLinks||[]){
+      L.polyline(link.plan.map(point),{color:'#168d61',weight:4,dashArray:'7 5',interactive:false,pane:'mappedRoad'}).addTo(editorRoadLayer);
+    }
+    for(const closed of data.closedRoads||[]){
+      L.polyline(closed.plan.map(point),{color:'#d92e36',weight:6,lineCap:'round',interactive:false,pane:'mappedRoad'}).addTo(editorRoadLayer);
+    }
+  }
   for(const p of data.places){
     if(next==='aerial'&&!p.orthophotoPoint)continue;
     const pos=next==='plan'?xy([p.x,p.y]):[datum.height-p.orthophotoPoint[1],p.orthophotoPoint[0]];

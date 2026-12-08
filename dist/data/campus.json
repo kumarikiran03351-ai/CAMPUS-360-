@@ -2320,16 +2320,17 @@
       ]
     },
     {
-      "planNumber": 39,
+      "planNumber": 31,
       "id": "computer-center",
       "name": "Computer Center",
       "category": "Academics",
-      "x": 289,
-      "y": 1171,
+      "x": 642,
+      "y": 1009,
       "aliases": [
         "Computer Centre"
       ],
-      "source": "Name supplied by campus map editor. Numbered location from CSJMU Green Audit Report, p. 21."
+      "source": "User-marked campus plan screenshot, 8 December 2026; building number matched to the official CSJMU numbered plan.",
+      "locationNote": "Building 31 on the CSJMU plan; walking approach via the user-marked green path"
     },
     {
       "planNumber": 13,
@@ -2584,6 +2585,42 @@
       "source": "User-annotated CSJMU campus plan screenshot, 8 December 2026; image coordinates aligned with numbered campus-plan landmarks 6, 7, 9 and 10.",
       "locationNote": "User-marked hostel cluster around plan buildings 60 and 61; walking approach not yet mapped",
       "minZoomOffset": 1.5
+    },
+    {
+      "id": "chemical-department",
+      "name": "Chemical Department",
+      "category": "Academics",
+      "x": 438,
+      "y": 1028,
+      "planNumber": 26,
+      "aliases": [],
+      "source": "User-marked campus plan screenshot, 8 December 2026; building number matched to the official CSJMU numbered plan.",
+      "locationNote": "Building 26 on the CSJMU plan; walking approach not yet mapped",
+      "minZoomOffset": 1.0
+    },
+    {
+      "id": "electronics-department",
+      "name": "Electronics Department",
+      "category": "Academics",
+      "x": 506,
+      "y": 1106,
+      "planNumber": 28,
+      "aliases": [],
+      "source": "User-marked campus plan screenshot, 8 December 2026; building number matched to the official CSJMU numbered plan.",
+      "locationNote": "Building 28 on the CSJMU plan; walking approach not yet mapped",
+      "minZoomOffset": 1.0
+    },
+    {
+      "id": "computer-science-department",
+      "name": "Computer Science Department",
+      "category": "Academics",
+      "x": 507,
+      "y": 1146,
+      "planNumber": 29,
+      "aliases": [],
+      "source": "User-marked campus plan screenshot, 8 December 2026; building number matched to the official CSJMU numbered plan.",
+      "locationNote": "Building 29 on the CSJMU plan; walking approach not yet mapped",
+      "minZoomOffset": 1.0
     }
   ],
   "orthophoto": {
@@ -2657,6 +2694,38 @@
         ]
       ],
       "source": "Campus map editor’s red road trace opposite site 6."
+    }
+  ],
+  "closedRoads": [
+    {
+      "plan": [
+        [
+          755,
+          1138
+        ],
+        [
+          755,
+          1176
+        ]
+      ],
+      "reason": "Road closed",
+      "source": "User-marked red closure on the campus plan, 8 December 2026"
+    }
+  ],
+  "walkingLinks": [
+    {
+      "plan": [
+        [
+          573.29,
+          1019.05
+        ],
+        [
+          622.0,
+          1019.0
+        ]
+      ],
+      "label": "Walking path to Computer Center (31)",
+      "source": "User-marked green path on the campus plan, 8 December 2026"
     }
   ]
 }
