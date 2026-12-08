@@ -2670,6 +2670,19 @@
       "locationNote": "Behind the swimming pool · approximate position",
       "source": "User campus plan correction",
       "minZoomOffset": 1
+    },
+    {
+      "id": "gate-2",
+      "name": "CSJMU Gate No. 2",
+      "category": "Facilities",
+      "x": 1239,
+      "y": 468,
+      "aliases": [
+        "Gate 2",
+        "Back Gate"
+      ],
+      "locationNote": "East campus gate near Student Support Cell",
+      "source": "User-marked campus plan"
     }
   ],
   "orthophoto": {

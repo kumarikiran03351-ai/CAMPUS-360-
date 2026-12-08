@@ -182,3 +182,5 @@ html:has(.welcome) { background:var(--clay-bg); }
 }
 
 .map-frame.expanded-map,.map-frame:fullscreen{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;max-height:none!important;margin:0!important;border-radius:0!important;z-index:9999!important;}
+
+.login-row{margin-top:13px}.login-row a{display:inline-block;padding:10px 35px;border-radius:18px;background:#e6f0e9;color:#24493d;font-weight:bold;box-shadow:inset 2px 2px 4px white,3px 5px 10px #32493b45}

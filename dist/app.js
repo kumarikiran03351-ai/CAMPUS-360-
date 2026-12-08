@@ -163,7 +163,23 @@ function showDetail(){
   $('share-place').onclick=()=>sharePlace(p);
   $('directions').onclick=()=>openNavigation(p.id);
   $('detail').querySelector('.dismiss').onclick=()=>{clearSelection();renderDirectory()};
-  $('save-place').onclick=()=>{if(bookmarks.has(p.id))bookmarks.delete(p.id);else bookmarks.add(p.id);try{localStorage.setItem('campus360.saved',JSON.stringify([...bookmarks]));}catch{} if(savedOnly&&!bookmarks.has(p.id))clearSelection();else showDetail();renderDirectory();};
+  $('save-place').onclick=async event=>{
+    const button=event.currentTarget;
+    button.disabled=true;
+    const removing=bookmarks.has(p.id);
+    try {
+      if(accountUser){
+        const table=campusAccount.from('saved_places');
+        const {error}=removing?await table.delete().eq('user_id',accountUser).eq('place_id',p.id):await table.upsert({user_id:accountUser,place_id:p.id},{ignoreDuplicates:true});
+        if(error)throw error;
+      }
+      if(removing)bookmarks.delete(p.id);else bookmarks.add(p.id);
+      if(!accountUser)localStorage.setItem('campus360.saved',JSON.stringify([...bookmarks]));
+      if(savedOnly&&removing)clearSelection();else if(selected?.id===p.id)showDetail();
+      renderDirectory();
+    }catch{notify('Could not update saved places. Please try again.')}
+    finally{button.disabled=false}
+  };
 }
 function selectPlace(p) {
   if(layer==='aerial'&&!p.orthophotoPoint)setLayer('plan');
@@ -235,7 +251,18 @@ function initDirectoryScrollbar(){
   new ResizeObserver(sync).observe($('places'));
   requestAnimationFrame(sync);
 }
+let accountUser=null;
 async function init(){
+  const {data:{session}}=await campusAccount.auth.getSession();
+  if(session){
+    accountUser=session.user.id;
+    const {data:rows,error}=await campusAccount.from('saved_places').select('place_id').eq('user_id',accountUser);
+    bookmarks=new Set((rows||[]).map(row=>row.place_id));
+    if(error)notify('Could not load saved places. Refresh to retry.');
+  }
+  campusAccount.auth.onAuthStateChange((event,current)=>{
+    if((current?.user.id||null)!==accountUser)location.reload();
+  });
   drawIcons();
   initDirectoryScrollbar();
   [data, roads]=await Promise.all(['campus','roads'].map(async name=>{
